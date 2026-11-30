@@ -63,7 +63,7 @@ function MemorialListPage() {
           {list.map((c) => (
             <button key={c.lifeId} className={`panel ${s.card}`} onClick={() => navi(`/memorial/${c.lifeId}`)}>
               <MemorialPortrait gender={c.gender} age={c.deathAge} costume={{ hair: c.hair, top: c.top, hat: c.hat, ride: c.ride }}
-                className={s.cardPortrait} />
+                className={s.cardPortrait} showRide />
               <b className={s.cardName}>{c.name}</b>
               <span className={s.mono}>{c.birthYear} – {c.deathYear} · {c.deathAge}세</span>
               <span className={s.cardCountry}>{c.birthCountryName}</span>
