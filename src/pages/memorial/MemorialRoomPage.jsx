@@ -7,6 +7,7 @@ import { buildFilm } from "../../engine/film/filmPlan";
 import MemorialSide from "./MemorialSide";
 import { TABS, toRoom } from "./memorialData";
 import { formatErrorMsg } from "../../utils/bannedMsg";
+import { shareUrl } from "../../utils/shareUrl";
 import s from "./MemorialRoom.module.css";
 
 // 추모관 방 틀 (B01)  주소가 /memorial/:lifeId 로 시작하면 항상 이 화면이 먼저 그려짐
@@ -130,7 +131,8 @@ function MemorialRoomPage() {
 
   // 5. 링크 복사
   const copyLink = () => {
-    navigator.clipboard.writeText(window.location.href)
+    // 로컬(localhost)에서 눌러도 받은 사람이 열 수 있게 배포 주소로 (결과 화면 카톡 공유와 같은 규칙, 11/30)
+    navigator.clipboard.writeText(shareUrl())
       .then(() => { setNoticeErr(false); setNotice("링크를 복사했어요."); })
       .catch(() => setNotice("링크를 복사하지 못했어요."));
   };

@@ -22,6 +22,7 @@ function ShopSheet({ open = true, life, age, guestToken, waitIdle, onDone, onClo
   const [data, setData] = useState(null);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
+  const [armed, setArmed] = useState(null); // 대출이 드는 항목: 한 번 누르면 대출액 확인, 한 번 더 누르면 삼 (11/30)
 
   // 열리면 목록 불러오기 (상태는 서버 응답이 온 뒤에만 바꿈)
   const lifeId = life?.lifeId;
@@ -51,6 +52,7 @@ function ShopSheet({ open = true, life, age, guestToken, waitIdle, onDone, onClo
     try {
       await waitIdle();
       const res = await client.post(url, { lifeId: life.lifeId, guestToken, atAge: age, ...body });
+      setArmed(null);
       setData(res.data);
       setMsg(res.data.message || '');
       onDone(res.data);
@@ -64,20 +66,40 @@ function ShopSheet({ open = true, life, age, guestToken, waitIdle, onDone, onClo
   const items = data?.items || [];
   const dos = items.filter((x) => x.kind === 'DO');
   const buys = items.filter((x) => x.kind === 'BUY');
-  const row = (x, verb) => (
-    <li key={x.id} className={'shop-row' + (x.done ? ' done' : '') + (x.ok ? '' : ' off')}>
-      <div className="shop-nm">
-        <b>{x.name}</b>
-        <small>{x.desc}</small>
-      </div>
-      <span className="shop-pr">{won(x.price, k)}</span>
-      {x.ok ? (
-        <button type="button" className="shop-b" disabled={busy} onClick={() => send('/api/engine/shop', { itemId: x.id })}>{verb}</button>
-      ) : (
-        <span className="shop-why">{x.why}</span>
-      )}
-    </li>
-  );
+  // 내 집 마련처럼 대출이 드는 항목: 계약금 · 대출 · 이자를 미리 보여 주고, 한 번 더 눌러야 삼
+  const loanLine = (x) => {
+    if (!x.ok || x.loan == null) return null;
+    const own = x.price - (x.loan || 0) - (x.help || 0);
+    const parts = [`내 돈 ${won(own, k)}`];
+    if (x.help > 0) parts.push(`부모님 도움 ${won(x.help, k)}`);
+    if (x.loan > 0) parts.push(`대출 ${won(x.loan, k)} · 이자 약 ${won(x.interest, k)}`);
+    else parts.push('대출 없음');
+    return parts.join(' · ');
+  };
+  const buy = (x) => {
+    if (x.loan > 0 && armed !== x.id) { setArmed(x.id); return; }
+    send('/api/engine/shop', { itemId: x.id });
+  };
+  const row = (x, verb) => {
+    const loan = loanLine(x);
+    const isArmed = armed === x.id;
+    return (
+      <li key={x.id} className={'shop-row' + (x.done ? ' done' : '') + (x.ok ? '' : ' off') + (isArmed ? ' armed' : '')}>
+        <div className="shop-nm">
+          <b>{x.name}</b>
+          <small>{x.desc}</small>
+          {loan && <small className="shop-loan">{loan}</small>}
+          {isArmed && <small className="shop-confirm">대출 {won(x.loan, k)}을 받아요. 이자 약 {won(x.interest, k)}은 바로 순자산에서 빠져요. 한 번 더 누르면 사요.</small>}
+        </div>
+        <span className="shop-pr">{won(x.price, k)}</span>
+        {x.ok ? (
+          <button type="button" className="shop-b" disabled={busy} onClick={() => buy(x)}>{isArmed ? '대출 받고 사기' : verb}</button>
+        ) : (
+          <span className="shop-why">{x.why}</span>
+        )}
+      </li>
+    );
+  };
 
   return (
     <div className="dec-back" onPointerDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>

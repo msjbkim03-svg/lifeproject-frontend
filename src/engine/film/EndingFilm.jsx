@@ -365,9 +365,12 @@ function EndingFilm({ lifeId, result, onClose, guestToken: guestParam = null, ac
   }, [blocked]);
 
   // 키보드 (마을의 ←·→ 걷기보다 먼저 받아서 막음)
+  //   onClose 는 부모가 매번 새로 만들어 넘겨서(화살표 함수) ref 로 받음 → 시계가 도는 동안 매 프레임 키 처리기를 다시 붙이던 것 (11/30)
+  const closeRef = useRef(onClose);
+  useEffect(() => { closeRef.current = onClose; });
   useEffect(() => {
     const down = (e) => {
-      if (e.key === 'Escape') { e.stopPropagation(); onClose(); return; }
+      if (e.key === 'Escape') { e.stopPropagation(); closeRef.current?.(); return; }
       if (e.key === ' ' || e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
         e.preventDefault();
         e.stopPropagation();
@@ -390,7 +393,7 @@ function EndingFilm({ lifeId, result, onClose, guestToken: guestParam = null, ac
       window.removeEventListener('keyup', block, true);
       document.body.style.overflow = ov;
     };
-  }, [onClose, seek]);
+  }, [seek]);
 
   // 마을 권역 색 (지금 화면 테마) → 마을 그림 위아래 채우기
   const fillsOf = useCallback((code) => {

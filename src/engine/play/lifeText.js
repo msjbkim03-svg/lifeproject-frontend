@@ -199,7 +199,7 @@ export const iga = (word) => {
 export const ro = (word) => {
   const w = String(word ?? '').replace(/[\s'"’)]+$/, '');
   const c = w.charCodeAt(w.length - 1);
-  if (!(c >= 0xac00 && c <= 0xd7a3)) return word + '로';
+  if (!(c >= 0xac00 && c <= 0xd7a3)) return (word ?? '') + '로'; // 값이 비면 'null로'가 나오던 것 (11/30)
   const jong = (c - 0xac00) % 28;
   return word + (jong === 0 || jong === 8 ? '로' : '으로');
 };

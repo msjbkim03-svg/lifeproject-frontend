@@ -96,7 +96,8 @@ function EventChoiceModal({ open, event, onChoose, busy, age, year, showEffects 
   };
 
   // 자동 결정 (원작): 고를 것을 먼저 정해 표시하고, 읽을 시간만큼 기다린 뒤 넘어감
-  const autoOn = !!(open && event && auto && !stopped && !fate);
+  //   반려동물 이름 짓기 단계(naming)에선 멈춤: 고른 '들인다' 대신 다른 선택지로 자동 결정되던 것 (11/30)
+  const autoOn = !!(open && event && auto && !stopped && !fate && naming == null);
   const autoPick = autoOn ? autoPickOf(fateCandidates(event.choices, costs), `${event.eventId}|${age}|${event.title}`) : null;
   const autoSec = autoWaitSec([event?.title, event?.logText, ...(event?.choices || []).map((c) => c.choiceText)], speed);
   const autoId = autoPick?.choiceId;
