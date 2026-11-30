@@ -6,7 +6,7 @@ function Chips({ items, selected, onPick }) {
   return (
     <div className="chips">
       {items.map((it) => (
-        <button key={it.value} className={'chip' + (selected === it.value ? ' on' : '')}
+        <button key={it.value} type="button" className={'chip' + (selected === it.value ? ' on' : '')}
           onClick={() => onPick(it.value)}>
           {it.label}
         </button>

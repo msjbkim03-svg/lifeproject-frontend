@@ -127,6 +127,19 @@
   color: var(--ink);
 }
 
+/* 이메일 인증번호 남은 시간 (찾기 화면과 같은 모양, 1분 이하 빨강, 11/30) */
+.timer {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--primary);
+}
+
+.timerUrgent {
+  color: var(--red);
+}
+
 /* 화면이 좁으면 안내 상자를 입력칸 아래로 */
 @media (max-width: 1100px) {
   .editGrid {

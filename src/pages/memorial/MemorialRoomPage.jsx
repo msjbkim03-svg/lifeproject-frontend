@@ -173,20 +173,20 @@ function MemorialRoomPage() {
           {/* 탭 화면들은 useOutletContext() 로 room 등을 꺼내 씀 */}
           <Outlet context={{ room, base, isLogin, sendComment, deleteComment, film, plan }} />
         </Panel>
+
+        {/* 왼쪽 촛불 카드 바로 아래 (11/30 동현님: 화면 맨 아래 가운데 → 왼쪽 칸에 붙임, 좁은 화면에선 맨 아래) */}
+        <Panel className={s.bottom}>
+          <p>당신은 80억 명 가운데<br />어디에서, 누구로 태어날까요?</p>
+          <Button type="primary" block onClick={() => navi("/")}>나도 태어나 보기</Button>
+          <div className={s.bottomActs}>
+            <Button size="sm" onClick={() => navi(`/result/${lifeId}?detail=1`)}>인생 기록</Button>
+            <Button size="sm" onClick={copyLink}>링크 복사</Button>
+          </div>
+          <Button size="sm" type="ghost" block onClick={() => navi("/memorial")}>다른 추모관 둘러보기 ›</Button>
+        </Panel>
       </div>
 
       {notice && <p className={noticeErr ? `${s.notice} ${s.noticeErr}` : s.notice} role={noticeErr ? "alert" : undefined}>{notice}</p>}
-
-      {/* 아래 */}
-      <Panel className={s.bottom}>
-        <p>당신은 80억 명 가운데 어디에서, 누구로 태어날까요?</p>
-        <div className="row" style={{ justifyContent: "center" }}>
-          <Button type="primary" onClick={() => navi("/")}>나도 태어나 보기</Button>
-          <Button onClick={() => navi(`/result/${lifeId}?detail=1`)}>인생 기록 보기</Button>
-          <Button onClick={copyLink}>링크 복사</Button>
-          <Button onClick={() => navi("/memorial")}>다른 추모관 둘러보기</Button>
-        </div>
-      </Panel>
     </main>
   );
 }

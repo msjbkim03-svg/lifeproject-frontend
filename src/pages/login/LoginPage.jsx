@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import client from "../../api/api";
 import Button from "../../common/ui/Button";
 import { formatPhone } from "../../utils/phone";
+import { formatErrorMsg } from "../../utils/bannedMsg";
 import styles from "./LoginPage.module.css";
 
 // 구글 OAuth 클라이언트 ID (Google Cloud Console - lifeproject)
@@ -232,7 +233,7 @@ function LoginPage() {
         setGNickMsg("사용할 수 있어요.");
       } else {
         setGNickChecked(false);
-        setGNickMsg(resp.data.message || "이미 사용 중이에요.");
+        setGNickMsg(formatErrorMsg(resp.data.message, "이미 사용 중이에요."));
       }
     } catch {
       setGNickChecked(false);
@@ -282,7 +283,7 @@ function LoginPage() {
       }
       goBack(resp.data.guestConverted);
     } catch (err) {
-      setError(err.response?.data?.message || "구글 회원가입에 실패했어요.");
+      setError(formatErrorMsg(err, "구글 회원가입에 실패했어요."));
     } finally {
       setBusy(false);
     }

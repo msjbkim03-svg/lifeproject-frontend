@@ -5,8 +5,10 @@
 //   13살 전에 떠난 아이는 어머니가 대신 답함 (백엔드 QaService.speaker 와 같게)
 //   추천 질문은 이 인생에 맞춰 만듦 (이민 · 일 · 결혼 · 자녀 · 가장 행복했던 때)
 //   답변 속 [1], [2] 는 그 답변 아래 출처 번호
+//   11/30: AI 호출이라 로그인 회원 · 인생 주인(r.mine)만 물어볼 수 있음 (서버도 403) → 공유받은 비회원은 로그인 안내
 //   예: <QnaPanel lifeId={11271} guestToken={...} r={result} happyAge={34} costume={wear} />
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import client from '../../api/api';
 import Button from '../../common/ui/Button';
 import Figure from '../../engine/village/Figure';
@@ -69,6 +71,9 @@ function QnaPanel({ lifeId, guestToken: linkToken, r, happyAge, costume }) {
   const [asking, setAsking] = useState('');   // 보내는 중인 질문 (말풍선 미리 보여 주기)
   const [error, setError] = useState('');
   const bottomRef = useRef(null);
+  const navigate = useNavigate();
+  const location = useLocation();
+  const canAsk = !!localStorage.getItem('token') || !!r?.mine; // 로그인 회원 또는 내 인생
 
   const child = (r?.deathAge ?? 99) < CHILD_AGE;
   const who = child ? `${r.name}의 어머니` : r.name;
@@ -125,7 +130,7 @@ function QnaPanel({ lifeId, guestToken: linkToken, r, happyAge, costume }) {
               <div>
                 <span className={styles.who}>{who}</span>
                 <div className={styles.bubble}>
-                  {qa.answer.split(/\n+/).filter((p) => p.trim()).map((p, i) => <p key={i}>{withCites(p)}</p>)}
+                  {String(qa.answer || '').split(/\n+/).filter((p) => p.trim()).map((p, i) => <p key={i}>{withCites(p)}</p>)}
                 </div>
                 {qa.sources?.length > 0 && (
                   <ul className={styles.qaSources}>
@@ -153,18 +158,25 @@ function QnaPanel({ lifeId, guestToken: linkToken, r, happyAge, costume }) {
         <div ref={bottomRef} />
       </div>
 
-      {chips.length > 0 && (
+      {!canAsk && (
+        <div className={styles.form}>
+          <p className={styles.askLogin}>로그인하면 {who}에게 직접 물어볼 수 있어요.</p>
+          <Button type="primary" pill onClick={() => navigate('/login', { state: { returnTo: location } })}>로그인</Button>
+        </div>
+      )}
+
+      {canAsk && chips.length > 0 && (
         <div className={styles.chips}>
           {chips.map((q) => <button key={q} type="button" disabled={!!asking} onClick={() => ask(q)}>{q}</button>)}
         </div>
       )}
 
-      <form className={styles.form} onSubmit={(e) => { e.preventDefault(); ask(); }}>
+      {canAsk && <form className={styles.form} onSubmit={(e) => { e.preventDefault(); ask(); }}>
         <input className="input" value={question} maxLength={MAX_LENGTH} disabled={!!asking}
           placeholder={`${who}에게 물어보기 (${MAX_LENGTH}자까지)`}
           onChange={(e) => { setQuestion(e.target.value); if (error) setError(""); }} />
         <Button type="primary" pill disabled={!!asking || !question.trim()} onClick={() => ask()}>보내기</Button>
-      </form>
+      </form>}
       {error && <p className={styles.err} role="alert">{error}</p>}
       <p className={styles.foot}>게임 속 가상 인물이 기록과 실제 역사 자료를 바탕으로 답해요. AI가 쓴 답이라 틀린 부분이 있을 수 있어요.</p>
     </div>

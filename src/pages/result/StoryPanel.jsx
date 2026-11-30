@@ -5,8 +5,10 @@
 //   장 제목이 없는 예전 이야기는 문단만 그대로 보여 줌
 //   이야기 속 [1], [2] 는 아래 출처 목록 번호
 //   AI가 안 되면(한도 · 키 · 시간 초과) 서버가 인생 기록 줄로 엮은 이야기를 fallback: true 로 줌 → 안내 + 'AI로 다시 쓰기'
+//   11/30: AI로 새로 만드는 건 로그인 회원·인생 주인만 → 공유받은 비회원은 기록 이야기 + needLogin: true → '로그인하고 AI 이야기 보기'
 //   예: <StoryPanel lifeId={11271} guestToken={...} moments={view.moments} segs={filmSegs} onPhoto={setPick} />
 import { useEffect, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import client from '../../api/api';
 import Button from '../../common/ui/Button';
 import FilmScene from '../../engine/film/FilmScene';
@@ -55,6 +57,8 @@ function StoryPanel({ lifeId, guestToken: linkToken, moments = [], segs, onPhoto
   const [story, setStory] = useState(null);
   const [error, setError] = useState('');
   const [tryNo, setTryNo] = useState(0); // 다시 시도 버튼용
+  const navigate = useNavigate();
+  const location = useLocation();
   const scenes = moments.map((m) => `${m.a}:${m.scene || 'village'}`).join(','); // 글자로 바꿔서 넘김 (배열은 그릴 때마다 새로 만들어져서)
 
   useEffect(() => {
@@ -100,7 +104,9 @@ function StoryPanel({ lifeId, guestToken: linkToken, moments = [], segs, onPhoto
       {story.fallback && (
         <div className={styles.notice}>
           <span>{story.notice || 'AI가 잠시 답하지 않아요.'} 그동안 인생 기록으로 엮은 이야기를 보여 드려요.</span>
-          <Button size="sm" pill onClick={retry}>AI로 다시 쓰기</Button>
+          {story.needLogin
+            ? <Button size="sm" pill onClick={() => navigate('/login', { state: { returnTo: location } })}>로그인하고 AI 이야기 보기</Button>
+            : <Button size="sm" pill onClick={retry}>AI로 다시 쓰기</Button>}
         </div>
       )}
       <div className={styles.album}>

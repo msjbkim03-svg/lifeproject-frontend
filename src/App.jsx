@@ -1,5 +1,6 @@
 import { Routes, Route, useLocation } from 'react-router-dom';
 import Header from './common/ui/Header';
+import Footer from './common/ui/Footer';
 import ThemeToggle from './common/ui/ThemeToggle';
 import Main from './main/Main';
 import LoginPage from './pages/login/LoginPage';
@@ -88,6 +89,8 @@ function App() {
         {/* C08 마을 이동 테스트 (엔진) */}
         <Route path="/village-test" element={<VillageTest />} />
       </Routes>
+      {/* 모든 화면 아래 푸터 (공통, 출생 · 진행 · 엔딩 크레딧에서는 숨김) */}
+      <Footer />
       {/* 로그인·찾기 팝업 (뒤 화면은 어둡게) */}
       {background && (
         <Routes>

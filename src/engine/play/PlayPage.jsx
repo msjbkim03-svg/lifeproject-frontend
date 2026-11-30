@@ -37,6 +37,7 @@ import ShopSheet from './ShopSheet';
 import CostumeSheet from '../../pages/costume/CostumeSheet';
 import { won, ppp, PPP_TIP, rankStr, splitMoney, feedKind, belongings, commute, traitLine, ro, iga, ownNames, countryWithHist } from './lifeText';
 import { TRAIT_VIEW } from '../../utils/traits';
+import { formatErrorMsg } from '../../utils/bannedMsg';
 import './play.css';
 
 // ───────── 시간 (원작과 같은 공식) ─────────
@@ -130,7 +131,7 @@ const fix1 = (v) => (Math.round(v * 10) / 10).toLocaleString();
 // 서버 오류 문구 꺼내기
 const errText = (err) => {
   const msg = err.response?.data;
-  if (typeof msg === 'string' && msg) return msg;
+  if (typeof msg === 'string' && msg) return formatErrorMsg(msg); // 금칙어면 공통 안내 문구 (11/30)
   return err.response ? '서버에서 오류가 났어요.' : '서버에 연결할 수 없어요.';
 };
 
@@ -221,6 +222,7 @@ function PlayPage() {
   const [ctyView, setCtyView] = useState('born');     // 나라 패널: born 태어난 나라 (기본, 11/25 동현님: 이민 가도 출생 나라 기준) / cur 사는 나라
   const [ctyEra, setCtyEra] = useState('cur');        // 나라 패널 시대: cur 현재 나이 연대 (기본, 11/27 동현님) / born 출생 시대(태어난 해 연대)
   const [cty, setCty] = useState(null);               // 나라 패널 통계 (GET /api/engine/country)
+  const [ctyLife, setCtyLife] = useState(null);       // 나라 패널 보기 방식이 어느 인생 것인지 (다른 인생으로 바뀌면 기본값으로)
   const [shopOpen, setShopOpen] = useState(false);    // 돈 쓰기 · 투자 창 (여는 동안 시간 멈춤)
   const [costumeOpen, setCostumeOpen] = useState(false); // C21 옷 가게 창 (여는 동안 시간 멈춤)
   const [wear, setWear] = useState({});                 // C21 입은 착장 { hair, top, hat } (해마다 life 가 바뀌어도 유지)
@@ -609,6 +611,12 @@ function PlayPage() {
   // ④ 나라 패널: 사는 나라(또는 태어난 나라)·연대가 바뀔 때만 다시 불러옴
   //    이민 전(또는 태어난 나라로 돌아옴)이면 태어난 나라 보기 단추가 없으니 늘 사는 나라
   //    출생 시대와 현재 연대가 같으면 출생 시대 보기 단추가 없으니 늘 현재 시대 (11/27 동현님)
+  //    다른 인생으로 바뀌면(409 뒤 다시 불러오기 등) 보기 방식을 기본값(태어난 나라 · 현재 시대)으로 되돌림 (11/30)
+  if (life && ctyLife !== life.lifeId) {
+    setCtyLife(life.lifeId);
+    setCtyView('born');
+    setCtyEra('cur');
+  }
   const ctyMode = life && life.birthCountry !== life.currentCountry ? ctyView : 'cur';
   const ctyCode = life ? (ctyMode === 'born' ? life.birthCountry : life.currentCountry) : null;
   const bornDecade = life ? Math.floor(life.birthYear / 10) * 10 : null;

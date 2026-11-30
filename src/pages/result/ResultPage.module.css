@@ -240,3 +240,7 @@
   font-size: 13px; font-weight: 500; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
   white-space: nowrap; pointer-events: none;
 }
+/* 좁은 화면: 한 줄이 넘치면 두 줄로 (가로로 삐져나가던 것, 11/30) */
+@media (max-width: 560px) {
+  .shareToast { white-space: normal; width: max-content; max-width: calc(100vw - 32px); text-align: center; word-break: keep-all; border-radius: 16px; }
+}

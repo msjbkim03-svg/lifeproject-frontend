@@ -36,15 +36,17 @@ function FindPage() {
   const [foundId, setFoundId] = useState("");   // 찾은 아이디 (msj***)
   const [busy, setBusy] = useState(false);      // 서버에 요청 보내는 중 (연타 막기)
   const [leftSec, setLeftSec] = useState(0);    // 인증번호 남은 시간 (초, 5분 = 300초)
+  const [expireAt, setExpireAt] = useState(0);  // 인증번호 만료 시각 (ms) - 남은 시간은 이 시각으로 계산 (11/30)
 
-  // 인증번호를 받은 뒤 1초마다 카운트다운 (인증 완료되거나 0초가 되면 멈춤)
+  // 인증번호를 받은 뒤 1초마다 남은 시간 다시 계산 (인증 완료되면 멈춤)
+  //   1초씩 빼면 다른 탭에 오래 있다 오면(브라우저가 타이머를 늦춤) 시간이 어긋나서, 만료 시각 - 지금으로 계산
   useEffect(() => {
-    if (!sent || verified) return undefined;
+    if (!sent || verified || !expireAt) return undefined;
     const id = setInterval(() => {
-      setLeftSec((prev) => (prev <= 1 ? 0 : prev - 1));
+      setLeftSec(Math.max(0, Math.ceil((expireAt - Date.now()) / 1000)));
     }, 1000);
     return () => clearInterval(id);
-  }, [sent, verified]);
+  }, [sent, verified, expireAt]);
 
   const timeText = `${String(Math.floor(leftSec / 60)).padStart(2, "0")}:${String(leftSec % 60).padStart(2, "0")}`;
 
@@ -52,7 +54,7 @@ function FindPage() {
   const editInput = (setter) => (e) => {
     setter(e.target.value);
     if (sent) {
-      setSent(false); setVerified(false); setCode(""); setInfo(""); setLeftSec(0);
+      setSent(false); setVerified(false); setCode(""); setInfo(""); setLeftSec(0); setExpireAt(0);
     }
   };
 
@@ -61,7 +63,7 @@ function FindPage() {
     setTab(t);
     setLoginId(""); setEmail(""); setCode("");
     setNewPassword(""); setNewPasswordCheck("");
-    setSent(false); setVerified(false); setInfo(""); setError(""); setFoundId(""); setLeftSec(0);
+    setSent(false); setVerified(false); setInfo(""); setError(""); setFoundId(""); setLeftSec(0); setExpireAt(0);
   };
 
   // ① 인증번호 받기
@@ -79,7 +81,7 @@ function FindPage() {
         loginId: tab === "RESET_PW" ? loginId : null,
       });
       setCode(""); setVerified(false); // 다시 받으면 처음부터 확인
-      setSent(true); setLeftSec(300);
+      setSent(true); setLeftSec(300); setExpireAt(Date.now() + 300000);
       setInfo(resp.data.message); // "입력한 정보가 맞다면 인증번호 메일을 보내 드려요."
     } catch (err) {
       setError(err.response?.data?.message || "인증번호를 보내지 못했어요.");

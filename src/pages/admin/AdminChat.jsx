@@ -275,7 +275,7 @@ function AdminChat() {
         ) : data.list.length === 0 ? (
           <p className="sub">조건에 맞는 내역이 없어요.</p>
         ) : tab === "chats" ? (
-          <div style={{ overflowX: "auto" }}><table className={styles.table}>
+          <div className={styles.tableWrap}><table className={styles.table}>
             <thead>
               <tr>
                 <th>번호</th><th>나라</th><th>작성자</th><th>내용</th><th>작성 시각</th><th>상태</th><th></th>
@@ -319,7 +319,7 @@ function AdminChat() {
             </tbody>
           </table></div>
         ) : tab === "comments" ? (
-          <div style={{ overflowX: "auto" }}><table className={styles.table}>
+          <div className={styles.tableWrap}><table className={styles.table}>
             <thead>
               <tr>
                 <th>번호</th><th>추모관</th><th>작성자</th><th>방명록 내용</th><th>작성 시각</th><th></th>
@@ -360,7 +360,7 @@ function AdminChat() {
             </tbody>
           </table></div>
         ) : (
-          <div style={{ overflowX: "auto" }}><table className={styles.table}>
+          <div className={styles.tableWrap}><table className={styles.table}>
             <thead>
               <tr>
                 <th>번호</th><th>추모관 (고인)</th><th>작성자</th><th>마지막 한마디</th><th>촛불·방명록</th><th>개설 시각</th><th></th>

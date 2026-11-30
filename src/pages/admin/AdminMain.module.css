@@ -16,6 +16,7 @@
 /* ── 메뉴 줄 ── */
 .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
 .stamp { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--ink-light); }
+.stampErr { color: var(--red); }
 
 /* ── 숫자 4칸 ── */
 .nums { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }

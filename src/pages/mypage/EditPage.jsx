@@ -37,6 +37,8 @@ function EditPage() {
   const [emailCode, setEmailCode] = useState("");
   const [emailSent, setEmailSent] = useState(false); // 새 이메일로 인증번호를 보냈는지
   const [sending, setSending] = useState(false);     // 메일 보내는 중 (서버 대답 기다리는 동안)
+  const [emailExpireAt, setEmailExpireAt] = useState(0); // 인증번호 만료 시각 (ms, 5분) - 찾기 화면과 같은 타이머 (11/30)
+  const [emailLeft, setEmailLeft] = useState(0);         // 남은 시간 (초)
   const [message, setMessage] = useState(""); // 저장 결과
   const [error, setError] = useState("");     // 저장 오류
 
@@ -52,6 +54,16 @@ function EditPage() {
   const googleTokenClientRef = useRef(null);
   const googleWithdrawCbRef = useRef(null);
   const withdrawPendingRef = useRef(false);
+
+  // 인증번호를 받은 뒤 1초마다 남은 시간 다시 계산 (만료 시각 - 지금)
+  useEffect(() => {
+    if (!emailSent || !emailExpireAt) return undefined;
+    const id = setInterval(() => {
+      setEmailLeft(Math.max(0, Math.ceil((emailExpireAt - Date.now()) / 1000)));
+    }, 1000);
+    return () => clearInterval(id);
+  }, [emailSent, emailExpireAt]);
+  const emailTime = `${String(Math.floor(emailLeft / 60)).padStart(2, "0")}:${String(emailLeft % 60).padStart(2, "0")}`;
 
   const closeConfirm = () => {
     withdrawPendingRef.current = false;
@@ -148,9 +160,12 @@ function EditPage() {
     try {
       const resp = await client.post("/api/members/me/emailCode", { email });
       setEmailMsg(resp.data.message);
+      setEmailLeft(300);
+      setEmailExpireAt(Date.now() + 300000);
     } catch (err) {
       setEmailSent(false);
       setEmailCode("");
+      setEmailExpireAt(0);
       setEmailMsg(err.response?.data?.message || "인증번호를 보내지 못했어요.");
     } finally {
       setSending(false);
@@ -313,14 +328,21 @@ function EditPage() {
           <div className={styles.row}>
             <label>이메일</label>
             <input className={styles.input} value={email} disabled={isGoogle}
-              onChange={(e) => { setEmail(e.target.value); setEmailMsg(""); setEmailSent(false); setEmailCode(""); }} />
+              onChange={(e) => { setEmail(e.target.value); setEmailMsg(""); setEmailSent(false); setEmailCode(""); setEmailExpireAt(0); }} />
             {!isGoogle && <Button onClick={checkEmail}>중복 확인</Button>}
           </div>
 
           {/* 이메일을 바꿨을 때만: 새 이메일로 인증번호 받기 */}
           {emailChanged && (
             <div className={styles.row}>
-              <label>이메일 인증번호</label>
+              <label>
+                이메일 인증번호
+                {emailSent && emailExpireAt > 0 && (
+                  <span className={emailLeft <= 60 ? `${styles.timer} ${styles.timerUrgent}` : styles.timer}>
+                    {" "}{emailLeft > 0 ? emailTime : "시간 만료"}
+                  </span>
+                )}
+              </label>
               <input className={styles.input} value={emailCode} maxLength={6}
                 placeholder={emailSent ? "메일로 받은 6자리" : "먼저 인증번호를 받아 주세요"}
                 disabled={!emailSent}
