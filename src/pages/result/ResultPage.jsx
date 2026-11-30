@@ -32,6 +32,7 @@ import QnaPanel from './QnaPanel';
 import EndingFilm from '../../engine/film/EndingFilm';
 import FilmTest from '../../engine/film/FilmTest';
 import { formatErrorMsg } from '../../utils/bannedMsg';
+import { isLocalHost, shareOrigin } from '../../utils/shareUrl';
 import styles from './ResultPage.module.css';
 
 // 학력 코드 → 화면 글자
@@ -62,8 +63,7 @@ const causeText = (c) => (!c || c === '기타 질환' || c === '질병' ? '병' 
 
 // 카카오톡 공유용 JavaScript 키 (환경변수 VITE_KAKAO_JS_KEY 가 있으면 카카오톡 카드 공유, 없으면 모바일 공유창 / 링크 복사로 동작)
 const KAKAO_JS_KEY = import.meta.env.VITE_KAKAO_JS_KEY || '';
-// 카카오 제품 링크 관리에는 localhost 를 등록할 수 없어서, 로컬 테스트 중일 땐 VITE_SHARE_ORIGIN(배포 주소)을 링크 기준으로 씀
-const SHARE_ORIGIN = import.meta.env.VITE_SHARE_ORIGIN || '';
+// 카카오 제품 링크 관리에는 localhost 를 등록할 수 없어서, 로컬 테스트 중일 땐 VITE_SHARE_ORIGIN(배포 주소)을 링크 기준으로 씀 (utils/shareUrl.js)
 
 // 사망 원인을 카톡 공유 카드용 짧은 감성 문구로
 function poeticEnd(cause, age) {
@@ -377,7 +377,7 @@ function ResultView() {
   const mine = !!result?.mine;
   useEffect(() => {
     if (!mine || !KAKAO_JS_KEY) return;
-    const isLocal = /^(localhost|127\.0\.0\.1)$/i.test(window.location.hostname);
+    const isLocal = isLocalHost();
     loadKakaoSdk().then((k) => { if (k?.Share && isLocal) getKakaoBannerUrl(k, null); });
   }, [mine]);
 
@@ -417,8 +417,8 @@ function ResultView() {
 
   const shareLife = async (toFilm = false) => {
     if (!result) return;
-    const isLocal = /^(localhost|127\.0\.0\.1)$/i.test(window.location.hostname);
-    const origin = isLocal && SHARE_ORIGIN ? SHARE_ORIGIN.replace(/\/+$/, '') : window.location.origin;
+    const isLocal = isLocalHost();
+    const origin = shareOrigin();
     const hasMemorial = !!result.memorialPostId;
     const shareUrl = hasMemorial
       ? `${origin}/memorial/${lifeId}`
