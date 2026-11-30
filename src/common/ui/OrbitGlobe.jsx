@@ -8,6 +8,7 @@
 // value: 고른 시대(1940 … 2020),  onChange(시대): 다른 시대로 바뀔 때
 // births: 금색 별로 반짝일 출생 위치 [{ lon, lat, at }] (at = 태어난 시각 ms, 넣으면 막 태어난 별이 크게 퍼짐)
 // deaths: 빈 원으로 표시할 사망 위치 [{ lon, lat }]
+//   pop: 이번에 새로 들어온 사람이면 받은 시각(ms) → 별은 크게 퍼지고, 빈 원은 번지는 고리 (11/30 실시간 유저)
 //
 // 버벅임 방지: 지구본은 <canvas>에 직접 그리고(React 다시 그리기 없음), 궤도 점 위치도 ref로 바로 옮겨요.
 import { useEffect, useRef } from 'react';
@@ -250,19 +251,26 @@ function drawLive(ctx, cur, now, births, deaths, paths) {
   // 떠난 사람 (빈 원)
   ctx.strokeStyle = pal.death;
   ctx.lineWidth = 1.3;
+  const wall = Date.now(); // pop · at 은 Date.now() 기준 시각
   deaths.forEach((d) => {
     const p = project(d.lon, d.lat, lon0);
     if (p.z <= 0.05) return;
     ctx.beginPath(); ctx.arc(p.x, p.y, 3, 0, Math.PI * 2); ctx.stroke();
+    const dage = d.pop ? (wall - d.pop) / 1000 : 99; // 방금 떠난 사람: 고리가 2초 동안 번지며 사라짐
+    if (dage < 2) {
+      ctx.globalAlpha = 1 - dage / 2;
+      ctx.beginPath(); ctx.arc(p.x, p.y, 3 + dage * 9, 0, Math.PI * 2); ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
   });
 
   // 태어난 아기 (반짝이는 금색 별) - 막 태어난 별은 크게 퍼졌다가 줄어듦
-  const wall = Date.now(); // b.at 은 Date.now() 기준 시각
   births.forEach((b, i) => {
     const p = project(b.lon, b.lat, lon0);
     if (p.z <= 0.05) return;
-    const age = b.at ? Math.max(0, (wall - b.at) / 1000) : 99;
-    const pop = age < 1.2 ? 1 + (1.2 - age) * 2.2 : 1;
+    const t0 = b.pop ?? b.at; // 새로 들어온 시각 (없으면 태어난 시각)
+    const age = t0 ? Math.max(0, (wall - t0) / 1000) : 99;
+    const pop = age < 1.6 ? 1 + (1.6 - age) * 1.8 : 1;
     const tw = 0.65 + 0.35 * Math.sin(now / 450 + i * 1.7);
     const gl = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, 10 * pop);
     const [sr, sg, sb] = pal.star;

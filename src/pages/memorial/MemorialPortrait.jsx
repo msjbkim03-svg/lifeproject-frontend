@@ -8,7 +8,8 @@ import s from "./MemorialRoom.module.css";
 function MemorialPortrait({ gender, age, costume, className = "" }) {
   return (
     <div className={`${s.portraitBox} ${className}`}>
-      <Figure look={lookOf({ gender, age, costume })} />
+      {/* 탈것은 액자 밖으로 나가서 빼고 머리 · 옷 · 모자만 (엔딩 크레딧과 같게, 11/30) */}
+      <Figure look={lookOf({ gender, age, costume: costume && typeof costume === "object" ? { ...costume, ride: null } : costume })} />
     </div>
   );
 }

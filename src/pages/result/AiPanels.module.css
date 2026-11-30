@@ -68,6 +68,7 @@
 .chips button:disabled { opacity: 0.5; cursor: default; }
 .form { display: flex; gap: 8px; align-items: center; }
 .form input { flex: 1; min-width: 0; }
+.askLogin { flex: 1; margin: 0; font-size: 13.5px; color: var(--ink-sub); } /* 공유받은 비회원: 묻기 대신 로그인 안내 (11/30) */
 
 @media (max-width: 640px) {
   .box { padding: 16px; }

@@ -57,9 +57,15 @@
 /* 탈퇴한 회원 줄은 흐리게 */
 .out td { color: var(--ink-sub); }
 
+/* 표가 화면보다 넓으면 가로로 굴려 보기 */
+.tableWrap {
+  overflow-x: auto;
+}
+
 /* 페이지 번호 */
 .pager {
   display: flex;
+  flex-wrap: wrap; /* 페이지가 많으면 모바일에서 넘쳐서 줄바꿈 (11/30) */
   justify-content: center;
   gap: var(--sp-1);
   margin-top: var(--sp-3);

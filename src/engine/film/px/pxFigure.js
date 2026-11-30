@@ -63,7 +63,9 @@ const CUT = { baby: [15, 16, 17, 18, 21, 22], kid: [16, 17, 22], teen: [17], adu
 
 //   back: 뒷모습 (얼굴 칸을 머리색으로 덮음 - 장례식 조문객처럼 앞을 보고 선 사람)
 export function figure({ look, gender = 'F', age = 30, costume, soft = false, pose = 'stand', face = 'open', gaze = 0, back = false }) {
-  const lk = look || lookOf({ gender, age, costume, soft });
+  const lk0 = look || lookOf({ gender, age, costume, soft });
+  // 탈것(ride)은 픽셀 칸(18 × 27) 밖으로 나가서 바퀴가 깨짐 → 엔딩·장면 사진에선 늘 뺌 (11/30, 부르는 쪽에서 빠뜨려도 막힘)
+  const lk = lk0.ride ? { ...lk0, ride: null } : lk0;
   const group = lk.group || 'adult';
   const key = JSON.stringify([lk, pose, face, gaze, back]);
   return cached('fig' + key, () => {

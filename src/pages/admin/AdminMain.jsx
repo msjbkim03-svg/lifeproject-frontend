@@ -586,7 +586,7 @@ function RecentList({ list, hov }) {
 
 // ───────── 화면 ─────────
 // (값은 d 로만 받음 → 테스트 화면에서도 그대로 씀)
-export function Dashboard({ d, loadedAt, onReload, loading }) {
+export function Dashboard({ d, loadedAt, onReload, loading, error }) {
   const s = useMemo(() => summarize(d), [d]);
   const lifeGap = s.gameAge != null && s.realAge != null ? round1(s.gameAge - s.realAge) : null;
   const lifeTone = lifeGap == null ? null : Math.abs(lifeGap) >= BAD ? 'bad' : Math.abs(lifeGap) >= WARN ? 'warn' : 'ok';
@@ -632,7 +632,8 @@ export function Dashboard({ d, loadedAt, onReload, loading }) {
       <div className={styles.top}>
         <AdminNav />
         <div className={styles.stamp}>
-          {loadedAt && <span>{loadedAt} 기준</span>}
+          {/* 새로고침이 실패하면 예전 값이 그대로 보여서, 실패했다는 것과 언제 값인지 같이 (11/30) */}
+          {error ? <span role="alert" className={styles.stampErr}>{error} · {loadedAt} 기준</span> : loadedAt && <span>{loadedAt} 기준</span>}
           <Button size="sm" pill onClick={onReload} disabled={loading}>{loading ? '불러오는 중…' : '↻ 새로고침'}</Button>
         </div>
       </div>
@@ -771,7 +772,7 @@ function AdminMain() {
 
   return (
     <div className={'sky ' + styles.page}>
-      {d ? <Dashboard d={d} loadedAt={loadedAt} onReload={reload} loading={loading} /> : (
+      {d ? <Dashboard d={d} loadedAt={loadedAt} onReload={reload} loading={loading} error={error} /> : (
         <div className={'page ' + styles.wrap}>
           <div className={styles.top}><AdminNav /></div>
           {error ? (

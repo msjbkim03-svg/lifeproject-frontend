@@ -45,6 +45,10 @@
 
 .ms-legend { display: flex; gap: var(--sp-3); font-size: var(--fs-xs); }
 .ms-legend span { display: flex; align-items: center; gap: 6px; }
+/* 지구본 아래 실제 플레이어 숫자 (11/30) */
+.ms-livebar { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 14px; margin: var(--sp-2) 0 0; font-size: var(--fs-sm); color: var(--ink-sub); }
+.ms-livebar b { font-family: var(--font-mono); font-variant-numeric: tabular-nums; color: var(--ink); font-weight: 600; }
+.ms-livehint { margin: 4px 0 0; text-align: center; font-size: var(--fs-xs); color: var(--ink-light); }
 
 /* 태블릿 이하: 한 줄로 쌓기 */
 @media (max-width: 1080px) {

@@ -90,13 +90,17 @@ function shareTierText(r) {
 }
 
 // 카카오톡 공유용 대표 배너 이미지를 카카오 CDN 에 올려서 URL 을 받아 둠 (로컬 테스트 중에도 이미지가 깨지지 않음)
-const BANNER_CACHE_KEY = 'kakaoShareBannerUrl_v1';
+//   11/30 동현님: 카카오에 올린 이미지는 보관 기간이 있어서 무기한 캐싱하면 언젠가 배너가 깨짐
+//   → { url, at } 로 저장하고 7일이 지나면 다시 올림 (예전 v1 열쇠는 지움)
+const BANNER_CACHE_KEY = 'kakaoShareBannerUrl_v2';
+const BANNER_CACHE_MS = 7 * 24 * 60 * 60 * 1000;
 let bannerUploadPromise = null;
 async function getKakaoBannerUrl(kakao, fallbackUrl) {
   try {
-    const cached = localStorage.getItem(BANNER_CACHE_KEY);
-    if (cached) return cached;
-  } catch { /* 무시 */ }
+    localStorage.removeItem('kakaoShareBannerUrl_v1');
+    const cached = JSON.parse(localStorage.getItem(BANNER_CACHE_KEY) || 'null');
+    if (cached?.url && Date.now() - (cached.at || 0) < BANNER_CACHE_MS) return cached.url;
+  } catch { /* 무시 (깨진 값이면 다시 올림) */ }
   if (!kakao?.Share?.uploadImage) return fallbackUrl;
   if (!bannerUploadPromise) {
     bannerUploadPromise = fetch('/share-banner.jpg')
@@ -109,7 +113,7 @@ async function getKakaoBannerUrl(kakao, fallbackUrl) {
       .then((res) => {
         const url = res?.infos?.original?.url || null;
         if (url) {
-          try { localStorage.setItem(BANNER_CACHE_KEY, url); } catch { /* 무시 */ }
+          try { localStorage.setItem(BANNER_CACHE_KEY, JSON.stringify({ url, at: Date.now() })); } catch { /* 무시 */ }
         }
         return url;
       })
@@ -369,6 +373,14 @@ function ResultView() {
     return () => window.removeEventListener('scroll', off);
   }, [tip]);
 
+  // 카카오 SDK · 공유 배너는 내 인생일 때 미리 준비 (공유 단추를 누른 뒤 기다리면 PC 브라우저가 공유 창(팝업)을 막을 수 있음)
+  const mine = !!result?.mine;
+  useEffect(() => {
+    if (!mine || !KAKAO_JS_KEY) return;
+    const isLocal = /^(localhost|127\.0\.0\.1)$/i.test(window.location.hostname);
+    loadKakaoSdk().then((k) => { if (k?.Share && isLocal) getKakaoBannerUrl(k, null); });
+  }, [mine]);
+
   // 공유 안내 문구는 2.5초 뒤 사라짐
   useEffect(() => {
     if (!shareMsg) return undefined;
@@ -424,7 +436,7 @@ function ResultView() {
       ? `${result.deathAge}세`
       : `${result.deathAge}세 (기대수명 ${leDiffVal >= 0 ? `+${leDiffVal}` : leDiffVal}년)`;
     const topJob = view?.jobs?.length ? [...view.jobs].sort((a, b) => b.years - a.years)[0] : null;
-    const jobLine = topJob ? `${topJob.name} (${topJob.years}년)` : result.deathAge < 18 ? '꿈을 키우던 시절' : '조용한 나날';
+    const jobLine = topJob ? `${topJob.name} (${topJob.years}년)` : result.deathAge < 6 ? '세상을 알아가던 때' : result.deathAge < 18 ? '꿈을 키우던 시절' : '조용한 나날';
     const happyLine = view?.peaks ? `${view.peaks.hi.age}세 (행복 ${view.peaks.hi.happiness})` : '-';
     const famBase = marriedText(result);
     const famLine = famBase === '안 함' && !result.childCount
@@ -439,7 +451,8 @@ function ResultView() {
 
     const kakao = await loadKakaoSdk();
     if (kakao?.Share) {
-      const bannerUrl = await getKakaoBannerUrl(kakao, flagImg);
+      // 배포 주소: public/share-banner.jpg 를 그대로 / 로컬: 카카오가 localhost 그림을 못 읽어서 카카오 CDN 에 올린 주소 (11/30)
+      const bannerUrl = isLocal ? await getKakaoBannerUrl(kakao, flagImg) : `${window.location.origin}/share-banner.jpg`;
       kakao.Share.sendDefault({
         objectType: 'feed',
         content: {
