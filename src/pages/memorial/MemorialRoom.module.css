@@ -220,7 +220,7 @@
 }
 .portraitBox svg { width: auto; height: 82%; image-rendering: pixelated; }
 /* 탈것까지 그릴 때 (목록 카드) → 탈것이 사람보다 2배쯤 넓어서 작게 그려야 액자 안에 다 들어감 */
-.portraitBox.portraitRide svg { height: 56%; margin-bottom: 4%; }
+.portraitBox.portraitRide svg { height: 70%; margin-bottom: 4%; }
 .cardPortrait { width: 100%; margin-bottom: var(--sp-2); border-width: 6px; }
 .videoText { display: flex; flex-direction: column; gap: 2px; margin-top: var(--sp-3); }
 .videoTitle { margin: var(--sp-1) 0 0; }
