@@ -122,21 +122,24 @@ function rankTier(rank) {
 }
 
 // 우리 집 단계 tier 1(흙수저)~5(다이아수저) + 종류 kind
-// - 내 집이 없고, 미혼이고, 부모님이 살아 계시면 → 부모님 집 (가정형편 wealthClass 그대로)
+// - 내 집이 없고, 미혼이고, 독립 안 했고, 부모님이 살아 계시면 → 부모님 집
+//     단계 = 가정형편과 내 소득 위치 단계 중 큰 값 (내가 벌어 집을 고침, 소득이 줄어도 가정형편 아래로는 안 내려감)
 // - 내 집(HOUSE)이 있으면 → 내 집 (소득 위치 단계, 최소 3)
-// - 결혼했거나 부모님이 안 계신데 내 집이 없으면 → 셋집 (소득 위치 단계 그대로, 신원 기록 색과 같음)
+// - 결혼했거나, 독립했거나(INDEP, C09 독립 이벤트), 부모님이 안 계신데 내 집이 없으면 → 셋집 (소득 위치 단계 그대로, 신원 기록 색과 같음)
 // - 소득 위치(incomeRankCountry)는 15세 이상·소득 있을 때만 와서, 없으면 가정형편으로 대신
 export function houseOf(life) {
   if (!life) return { tier: 3, kind: 'parents' };
   if (life.jobStatus === 'PRISON') return { tier: 1, kind: 'prison' }; // 수감 중 (위험한 제안 실패)
   if (inBarracks(life)) return { tier: 3, kind: 'barracks' };          // 현역 복무 중
   const born = Math.min(5, Math.max(1, Math.round(life.wealthClass || 3)));
-  const mine = ownsOf(life).includes('HOUSE');
+  const owns = ownsOf(life);
+  const mine = owns.includes('HOUSE');
+  const indep = owns.includes('INDEP'); // 독립한다를 고름 (엔진 applyAction INDEPEND → OWNS)
   const married = life.marriedYn === 'Y';
-
-  if (!mine && !married && life.parentAlive !== 'N') return { tier: born, kind: 'parents' };
-
   const rank = rankTier(life.incomeRankCountry) ?? born; // ?? : 앞이 null·undefined 면 뒤 값
+
+  if (!mine && !married && !indep && life.parentAlive !== 'N') return { tier: Math.max(born, rank), kind: 'parents' };
+
   if (mine) return { tier: Math.max(3, rank), kind: 'own' };
   return { tier: rank, kind: life.isUrban === 'Y' ? 'apt' : 'rent' }; // 도시 셋집은 아파트
 }
@@ -197,7 +200,7 @@ export function homeFamily(life, house = houseOf(life)) {
   if (withParents && !fam.length && life.parentAlive !== 'N' && age < 40) {
     out.push({ id: 'mom', label: '엄마', gender: 'F' }, { id: 'dad', label: '아빠', gender: 'M' });
   }
-    // 생김새 seed (familyLook): 인생 번호 + 가족 id (+ 배우자 이름) → 같은 인생에선 항상 같은 모습
+  // 생김새 seed (familyLook): 인생 번호 + 가족 id (+ 배우자 이름) → 같은 인생에선 항상 같은 모습
   const base = life.lifeId ?? life.name ?? '';
   return out.slice(0, 10).map((m) => ({ ...m, seed: `${base}|${m.id}${m.name ? '|' + m.name : ''}` }));
 }

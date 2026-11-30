@@ -1052,6 +1052,20 @@ function Land({ kind, c }) {
   return <><path d="M0 66 Q40 44 80 58 Q128 34 176 56 Q232 40 272 54 Q296 48 320 52 L320 100 L0 100 Z" fill={c.far} /><path d="M0 80 Q64 68 128 78 Q192 66 256 76 Q288 72 320 74 L320 100 L0 100 Z" fill={c.near} /></>;
 }
 
+// 집이 바뀌었을 때 알림 문구 (이전 종류·단계 → 지금 house), 알릴 게 없으면 null
+//   교도소·군 부대를 오갈 때는 알리지 않음 (이동 불가 안내가 따로 있음)
+//   아파트는 단계별 그림이 없어서(AptScene) 단계 변화는 알리지 않음
+function housePop(prevKind, prevTier, h) {
+  const away = (k) => k === 'prison' || k === 'barracks';
+  if (away(prevKind) || away(h.kind)) return null;
+  if (h.kind === 'own' && prevKind !== 'own') return '내 집을 마련했어요';
+  if (prevKind === 'parents' && h.kind !== 'parents') return '새 집으로 이사했어요';
+  if (prevKind === h.kind && h.kind !== 'apt' && h.tier !== prevTier) {
+    return h.tier > prevTier ? '▲ 집이 넓어졌어요' : '▼ 작은 집으로 옮겼어요';
+  }
+  return null;
+}
+
 function VillageScene({ countryCode, age, gender = 'M', place = 'home', urban = true, caption, myMessage, others = [], costume, family = [], house = { tier: 3, kind: 'parents' }, vehicle = null, industry = null, pet = null, happiness = null, onMove }) {
   const info = COUNTRIES[countryCode] || ['', 'EAST'];
   const flagCode = info[0];
@@ -1072,6 +1086,14 @@ function VillageScene({ countryCode, age, gender = 'M', place = 'home', urban = 
   const sceneRef = useRef(start);
   const target = useRef({ scene: start, x: DOOR_X }); // 가려는 곳 (장소 화면, 그 안 위치)
   const boxRef = useRef(null);
+  // 집 종류·단계가 바뀌면 알림 (PlayPage 신원 기록 ▲▼ 칩과 같은 방식: 렌더 중에 이전 값과 비교해 상태 갱신)
+  //   n: 알림 번호, 바뀔 때마다 +1 → key 로 써서 같은 문구여도 애니메이션을 처음부터 다시
+  const houseKey = house.kind + '-' + house.tier;
+  const [houseSeen, setHouseSeen] = useState({ key: houseKey, pop: null, n: 0 });
+  if (houseSeen.key !== houseKey) {
+    const [pk, pt] = houseSeen.key.split('-');
+    setHouseSeen({ key: houseKey, pop: housePop(pk, Number(pt), house), n: houseSeen.n + 1 });
+  }
   const awayRef = useRef(away); // 방향키 처리(처음 한 번만 등록)에서도 지금 값을 읽게 ref 로
   useEffect(() => {
     awayRef.current = away;
@@ -1251,6 +1273,9 @@ function VillageScene({ countryCode, age, gender = 'M', place = 'home', urban = 
         <div className="v-lock">
           {house.kind === 'barracks' ? '군 복무 중엔 이동할 수 없습니다' : '수감 중엔 이동할 수 없습니다'}
         </div>
+      )}
+      {houseSeen.pop && (
+        <div key={houseSeen.n} className="v-house-pop" role="status">우리 집 · {houseSeen.pop}</div>
       )}
       {caption && (
         <div className="v-caption">
