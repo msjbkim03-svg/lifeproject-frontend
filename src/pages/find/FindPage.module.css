@@ -31,3 +31,27 @@
 .timerUrgent {
   color: var(--red);
 }
+
+/* 구글 가입 계정 안내 상자 (LoginPage의 noticeBox와 같은 모양, 색만 정보 = 파란색) */
+.googleTip {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: var(--sp-3);
+  padding: 10px 12px;
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+  color: var(--ink-sub);
+  background: color-mix(in srgb, var(--blue) 8%, transparent);
+  border: 1px solid var(--blue-line);
+  border-radius: var(--radius);
+  word-break: keep-all;
+}
+
+.googleTip strong {
+  color: var(--blue);
+  font-weight: 600;
+  text-align: center;
+}
