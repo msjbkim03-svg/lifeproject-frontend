@@ -69,7 +69,6 @@ function VillageTest() {
           <option value="parents">부모님 집</option>
           <option value="own">내 집</option>
           <option value="rent">셋집</option>
-          <option value="apt">셋집 (도시 아파트)</option>
           <option value="prison">교도소</option>
           <option value="barracks">군 부대</option>
         </select>

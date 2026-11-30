@@ -108,7 +108,7 @@ export function placeOf(life) {
 // ───────── 우리 집 모양 (가정형편·내 집·독립) ─────────
 
 // 집 종류 이름 (우리 집 화면 설명에 사용)
-export const HOUSE_KINDS = { parents: '부모님 집', own: '내 집', rent: '셋집', apt: '셋집 (아파트)', prison: '교도소', barracks: '군 부대' };
+export const HOUSE_KINDS = { parents: '부모님 집', own: '내 집', rent: '셋집', prison: '교도소', barracks: '군 부대' };
 
 // 가진 물건 코드 목록 (서버 owns: 'CAR,TV,HOUSE' → ['CAR', 'TV', 'HOUSE'])
 export function ownsOf(life) {
@@ -125,7 +125,7 @@ function rankTier(rank) {
 // - 내 집이 없고, 미혼이고, 독립 안 했고, 부모님이 살아 계시면 → 부모님 집
 //     단계 = 가정형편과 내 소득 위치 단계 중 큰 값 (내가 벌어 집을 고침, 소득이 줄어도 가정형편 아래로는 안 내려감)
 // - 내 집(HOUSE)이 있으면 → 내 집 (소득 위치 단계, 최소 3)
-// - 결혼했거나, 독립했거나(INDEP, C09 독립 이벤트), 부모님이 안 계신데 내 집이 없으면 → 셋집 (소득 위치 단계 그대로, 신원 기록 색과 같음)
+// - 결혼했거나, 독립했거나(INDEP, C09 독립 이벤트), 부모님이 안 계신데 내 집이 없으면 → 셋집 (소득 위치 단계 그대로, 신원 기록 색과 같음, 도시면 도시 그림)
 // - 소득 위치(incomeRankCountry)는 15세 이상·소득 있을 때만 와서, 없으면 가정형편으로 대신
 export function houseOf(life) {
   if (!life) return { tier: 3, kind: 'parents' };
@@ -141,7 +141,7 @@ export function houseOf(life) {
   if (!mine && !married && !indep && life.parentAlive !== 'N') return { tier: Math.max(born, rank), kind: 'parents' };
 
   if (mine) return { tier: Math.max(3, rank), kind: 'own' };
-  return { tier: rank, kind: life.isUrban === 'Y' ? 'apt' : 'rent' }; // 도시 셋집은 아파트
+  return { tier: rank, kind: 'rent' }; // 셋집 (도시·시골 그림은 Village 가 urban 으로 정함)
 }
 
 // 현역 복무 중: owns 의 'SVC-ON-전역나이-종류-개월' (엔진 병역), 종류 S(보충역)는 집에서 출퇴근이라 제외

@@ -11,7 +11,7 @@
 //    others={[{ id: 1, name: '라훌', age: 30, place: 'park', x: 40, message: '반가워요' }]}  ← 같은 나라 접속자 (C15)
 //    costume={{ hair: 'HAIR_02', top: 'TOP_01', hat: null }}  ← 입은 착장 (C21, costumeData.js 코드, 없으면 기본 모습)
 //    family={[{ id: 'mom', label: '엄마', gender: 'F', age: 58 }]}  ← 우리 집에 같이 사는 가족 (부모·형제자매·배우자·자녀)
-//    house={{ tier: 4, kind: 'own' }}  ← 우리 집 모양 (villageData.houseOf, 없으면 3단계 부모님 집)
+//    house={{ tier: 4, kind: 'own' }}  ← 우리 집 단계·종류 (villageData.houseOf, 없으면 3단계 부모님 집), 그림 계열은 urban (도시 CityScene · 시골 HomeScene)
 //    vehicle="CAR"                     ← 집 앞 탈것 CAR / MOTO / BIKE (villageData.vehicleOf, 없으면 null)
 //    industry="SERVICE"                ← 직업 산업 AGRI / INDUSTRY / SERVICE (일터 그림, 없으면 도시·시골로만)
 // 가족: '우리 집' 화면에만 있고, 집 앞을 천천히 왔다 갔다 해요 (조작은 나만). 자녀가 생기면 늘어나요
@@ -198,7 +198,7 @@ function PlazaScene({ c, dark }) {
 }
 
 // ───────── 집 대신 보이는 곳 (villageData.houseOf 의 kind) ─────────
-//   prison 교도소 (수감 중) / apt 도시 셋집 아파트 (도시 + 셋집) / barracks 군 부대 (현역 복무 중)
+//   prison 교도소 (수감 중) / barracks 군 부대 (현역 복무 중)  ※ 도시 집은 CityScene (도시 우리 집 1~5단계)
 //   분수 광장과 같은 픽셀 방식: 칸 하나 = 1, 진한 테두리 1칸 (PxBox), dark(밤)면 창문 몇 개에 불이 켜짐
 
 // 쇠창살 창문: 창 + 2칸마다 세로 창살
@@ -250,7 +250,7 @@ function PrisonScene({ dark }) {
   );
 }
 
-// 도시 셋집 (시안 6: 나무 · 벤치 쉼터): 아파트 2동 + 둥근 나무 + 작은 벤치
+// 도시 집 3단계 아파트 (CityScene tier 3, 시안 6: 나무 · 벤치 쉼터): 아파트 2동 + 둥근 나무 + 작은 벤치
 const APT_FLOORS = [26, 36, 46, 56, 66, 76]; // 층마다 창문 줄 (위 y)
 
 function PxApt({ x, c, out, dark }) {
@@ -350,7 +350,7 @@ function BarracksScene({ dark }) {
   );
 }
 
-// ───────── 우리 집 (가정형편 5단계, villageData.houseOf) ─────────
+// ───────── 시골 우리 집 (5단계, villageData.houseOf · 도시는 CityScene) ─────────
 // tier 1 흙수저 판잣집 ~ 5 다이아수저 저택, 문은 모두 x 160 (DOOR_X 50%)
 // 큰 집(4·5단계)은 높은 지붕(돔·유르트·다락)이 화면 위로 잘려서 평지붕으로 바꿈 (돔은 가운데 작은 돔 장식)
 function bigRoof(roof) {
@@ -468,7 +468,7 @@ const SHACK_C = {
 };
 const TIN = Array.from({ length: 56 }, (_, i) => [132 + i, 72 - Math.floor((i * 8) / 56)]); // 기운 양철 지붕 [x, 아래 y]
 
-// 우리 집 (가정형편 5단계, 픽셀): 1 판잣집 + 텃밭 / 2 작은 단층집 / 3 보통 주택 + 우체통·화분 / 4 2층 양옥 + 차고 / 5 양 날개 저택
+// 시골 우리 집 (5단계, 픽셀): 1 판잣집 + 텃밭 / 2 작은 단층집 / 3 보통 주택 + 우체통·화분 / 4 2층 양옥 + 차고 / 5 양 날개 저택
 //   문은 모두 가운데(x 160 근처, DOOR_X 50%), roof 는 권역 지붕, dark(밤)면 창문 몇 개에 불이 켜짐
 function HomeScene({ tier, c, roof, deco, dark }) {
   const out = dark ? PX_OUT.dark : PX_OUT.light;
@@ -608,6 +608,116 @@ function HomeScene({ tier, c, roof, deco, dark }) {
       <PxBox x={178} y={76} w={6} h={16} fill={c.roofC} out={out} />
       <PxBox x={137} y={72} w={4} h={3} fill="#ffe7a8" out={out} />
       <PxBox x={179} y={72} w={4} h={3} fill="#ffe7a8" out={out} />
+    </g>
+  );
+}
+
+// ───────── 도시 우리 집 1~5단계 (도시면 부모님 집·셋집·내 집 모두 이 그림, 종류는 이름표로 구분) ─────────
+//   1 옥탑방 · 2 빌라 · 3 아파트(AptScene) · 4 신축 단지 · 5 고층 타워
+//   밤(dark)이면 창문 1/3 정도만 불이 켜짐 (PxGrid), 문은 가운데 x 153~167 (DOOR_X 50%)
+const CITY_C = {
+  light: { old: '#d9cbbd', tin: '#7f8fa6', tank: '#6fae8a', pole: '#7a6a62', wire: '#5a4a4a', brick: '#d98a6a', glass: '#a9cfe6', glass2: '#8fbde0', line: '#6a9cc8', band: '#d6ecf8', lobby: '#f2c230', swing: '#8a5a4a' },
+  dark: { old: '#5f5a7c', tin: '#4a5878', tank: '#3f6a5a', pole: '#3a3450', wire: '#8a86a8', brick: '#7a4c58', glass: '#3a5584', glass2: '#2f4470', line: '#24365c', band: '#ffe7a8', lobby: '#ffe7a8', swing: '#614e68' },
+};
+
+// 창문 격자: 밤에는 (칸 번호로 정한) 1/3 정도만 불 켜짐 → 매번 같은 창이 켜짐
+function PxGrid({ x, y, cols, rows, dx, dy, w, h, out, dark }) {
+  return (
+    <g>
+      {Array.from({ length: rows }, (_, j) => Array.from({ length: cols }, (_, i) => (
+        <PxWin key={j + '-' + i} x={x + i * dx} y={y + j * dy} w={w} h={h} out={out} dark={dark} lit={(i * 7 + j * 5 + x) % 3 === 0} />
+      )))}
+    </g>
+  );
+}
+
+function CityScene({ tier, c, dark }) {
+  const out = dark ? PX_OUT.dark : PX_OUT.light;
+  const k = dark ? CITY_C.dark : CITY_C.light;
+
+  if (tier <= 1) {
+    // 옥탑방: 낡은 2층 다세대 + 옥상 위 작은 방 · 물탱크, 전봇대 · 전깃줄, 반지하 창
+    return (
+      <g shapeRendering="crispEdges">
+        <rect x={86} y={40} width={2} height={52} fill={k.pole} />
+        <rect x={80} y={44} width={14} height={2} fill={k.pole} />
+        <path d="M0 50 Q44 60 87 45 Q200 62 320 48" fill="none" stroke={k.wire} strokeWidth="0.6" />
+        <path d="M0 56 Q44 66 87 49 Q200 68 320 54" fill="none" stroke={k.wire} strokeWidth="0.6" />
+        <PxBox x={104} y={62} w={112} h={30} fill={k.old} out={out} />
+        <PxBox x={102} y={59} w={116} h={3} fill={k.tin} out={out} />
+        <PxGrid x={110} y={66} cols={7} rows={1} dx={15} dy={0} w={8} h={6} out={out} dark={dark} />
+        <PxGrid x={110} y={77} cols={3} rows={1} dx={15} dy={0} w={8} h={6} out={out} dark={dark} />
+        <PxGrid x={172} y={77} cols={3} rows={1} dx={15} dy={0} w={8} h={6} out={out} dark={dark} />
+        <PxGrid x={112} y={88} cols={2} rows={1} dx={16} dy={0} w={8} h={2} out={out} dark={dark} />
+        <PxGrid x={180} y={88} cols={2} rows={1} dx={16} dy={0} w={8} h={2} out={out} dark={dark} />
+        <PxDoor x={153} y={78} out={out} />
+        <PxBox x={128} y={46} w={36} h={13} fill={k.old} out={out} />
+        <PxBox x={126} y={43} w={40} h={3} fill={k.tin} out={out} />
+        <PxWin x={134} y={49} w={8} h={6} out={out} dark={dark} lit />
+        <PxBox x={150} y={49} w={8} h={10} fill={WOOD} out={out} />
+        <PxBox x={180} y={50} w={12} h={9} fill={k.tank} out={out} />
+      </g>
+    );
+  }
+
+  if (tier === 2) {
+    // 빌라: 4층 벽돌 건물 + 양옆 나무
+    return (
+      <g shapeRendering="crispEdges">
+        <PxTree x={84} c={c} out={out} />
+        <PxTree x={300} c={c} out={out} />
+        <PxBox x={112} y={40} w={96} h={52} fill={k.brick} out={out} />
+        <PxBox x={108} y={36} w={104} h={4} fill={c.roofC} out={out} />
+        <PxGrid x={118} y={45} cols={6} rows={3} dx={15} dy={11} w={9} h={7} out={out} dark={dark} />
+        <PxGrid x={118} y={78} cols={2} rows={1} dx={15} dy={0} w={9} h={7} out={out} dark={dark} />
+        <PxGrid x={178} y={78} cols={2} rows={1} dx={15} dy={0} w={9} h={7} out={out} dark={dark} />
+        <PxDoor x={153} y={78} out={out} />
+      </g>
+    );
+  }
+
+  if (tier === 3) return <AptScene c={c} dark={dark} />; // 아파트 2동 (예전 도시 셋집 그림 그대로)
+
+  if (tier === 4) {
+    // 신축 단지: 높은 아파트 2동 + 가운데 그네 놀이터 + 바깥 나무
+    return (
+      <g shapeRendering="crispEdges">
+        <PxTree x={26} c={c} out={out} />
+        <PxTree x={296} c={c} out={out} />
+        <PxBox x={56} y={14} w={72} h={78} fill={c.wall} out={out} />
+        <PxBox x={54} y={10} w={76} h={4} fill={c.roofC} out={out} />
+        <PxGrid x={62} y={18} cols={5} rows={8} dx={13} dy={8} w={8} h={6} out={out} dark={dark} />
+        <PxDoor x={85} y={80} out={out} />
+        <PxBox x={192} y={20} w={72} h={72} fill={c.wall} out={out} />
+        <PxBox x={190} y={16} w={76} h={4} fill={c.roofC} out={out} />
+        <PxGrid x={198} y={24} cols={5} rows={7} dx={13} dy={8} w={8} h={6} out={out} dark={dark} />
+        <PxDoor x={221} y={80} out={out} />
+        <rect x={144} y={74} width={2} height={18} fill={k.swing} />
+        <rect x={174} y={74} width={2} height={18} fill={k.swing} />
+        <rect x={144} y={74} width={32} height={2} fill={k.swing} />
+        <rect x={154} y={76} width={1} height={10} fill={out} />
+        <rect x={165} y={76} width={1} height={10} fill={out} />
+        <PxBox x={152} y={86} w={5} h={2} fill="#e8584c" out={out} />
+        <PxBox x={163} y={86} w={5} h={2} fill="#f2c230" out={out} />
+      </g>
+    );
+  }
+
+  // 5 고층 타워: 가운데 유리 타워(층 띠 · 밤엔 밝은 띠 3줄, 꼭대기 항공등, 로비 조명) + 양옆 유리 빌딩
+  return (
+    <g shapeRendering="crispEdges">
+      <PxTree x={30} c={c} out={out} />
+      <PxTree x={290} c={c} out={out} />
+      <PxBox x={64} y={22} w={44} h={70} fill={k.glass} out={out} />
+      <PxGrid x={70} y={28} cols={3} rows={8} dx={13} dy={8} w={7} h={5} out={out} dark={dark} />
+      <PxBox x={212} y={14} w={44} h={78} fill={k.glass} out={out} />
+      <PxGrid x={218} y={20} cols={3} rows={9} dx={13} dy={8} w={7} h={5} out={out} dark={dark} />
+      <PxBox x={132} y={4} w={56} h={88} fill={k.glass2} out={out} />
+      {Array.from({ length: 13 }, (_, i) => <rect key={'ln' + i} x={132} y={8 + i * 6} width={56} height={1} fill={k.line} />)}
+      {[20, 38, 56].map((by) => <rect key={'bd' + by} x={136} y={by} width={48} height={2} fill={k.band} />)}
+      <rect x={158} y={1} width={4} height={2} fill="#e8584c" />
+      <PxBox x={148} y={80} w={24} h={12} fill={k.lobby} out={out} />
+      <rect x={160} y={80} width={1} height={12} fill={out} />
     </g>
   );
 }
@@ -996,7 +1106,7 @@ function Scene({ place, c, t, urban, house, vehicle, industry, dark }) {
       if (house.kind === 'barracks') return <BarracksScene dark={dark} />;
       return (
         <g>
-          {house.kind === 'apt' ? <AptScene c={c} dark={dark} /> : <HomeScene tier={house.tier} c={c} roof={roof} deco={deco} dark={dark} />}
+          {urban ? <CityScene tier={house.tier} c={c} dark={dark} /> : <HomeScene tier={house.tier} c={c} roof={roof} deco={deco} dark={dark} />}
           {vehicle && <Vehicle kind={vehicle} x={232} />}
         </g>
       );
@@ -1054,13 +1164,12 @@ function Land({ kind, c }) {
 
 // 집이 바뀌었을 때 알림 문구 (이전 종류·단계 → 지금 house), 알릴 게 없으면 null
 //   교도소·군 부대를 오갈 때는 알리지 않음 (이동 불가 안내가 따로 있음)
-//   아파트는 단계별 그림이 없어서(AptScene) 단계 변화는 알리지 않음
 function housePop(prevKind, prevTier, h) {
   const away = (k) => k === 'prison' || k === 'barracks';
   if (away(prevKind) || away(h.kind)) return null;
   if (h.kind === 'own' && prevKind !== 'own') return '내 집을 마련했어요';
   if (prevKind === 'parents' && h.kind !== 'parents') return '새 집으로 이사했어요';
-  if (prevKind === h.kind && h.kind !== 'apt' && h.tier !== prevTier) {
+  if (prevKind === h.kind && h.tier !== prevTier) {
     return h.tier > prevTier ? '▲ 집이 넓어졌어요' : '▼ 작은 집으로 옮겼어요';
   }
   return null;
