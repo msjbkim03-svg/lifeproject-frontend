@@ -331,3 +331,10 @@
 .submitJoinBtn {
   flex: 2;
 }
+
+/* 로봇 확인 체크박스 (5번 틀린 뒤, 회원가입 화면 .captcha 와 같은 모양) */
+.captcha {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--sp-3);
+}
