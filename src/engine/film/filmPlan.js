@@ -343,6 +343,7 @@ function lifeCtx(result, data) {
   const spAt = [];
   let momAt = null;
   let dadAt = null;
+  let indepAt = null;
   (result.events || []).forEach((e) => {
     const t = e.logText || '';
     if (/결혼식을 올렸/.test(t)) marks.push([e.age, true]);
@@ -353,7 +354,10 @@ function lifeCtx(result, data) {
     const id = e.eventId || '';
     if (/PARENT_DEATH_MOTHER/.test(id) && momAt == null) momAt = e.age;
     if (/PARENT_DEATH_FATHER/.test(id) && dadAt == null) dadAt = e.age;
+    if (id === 'LE_INDEPEND') indepAt = e.age; // 독립 이벤트 나이 (여러 번 떴으면 마지막 = 독립한다를 고른 해)
   });
+  // 독립한 나이: 마지막에 OWNS에 INDEP가 있을 때만 (윤아님 LE_INDEPEND → 엔진 INDEPEND, 한 번 독립하면 지워지지 않음)
+  if (!owns.includes('INDEP')) indepAt = null;
   const married = (a) => {
     let m = false;
     marks.forEach(([age, v]) => { if (age <= a) m = v; });
@@ -401,7 +405,7 @@ function lifeCtx(result, data) {
   fam.forEach((m) => { if (m.alive && (m.role === '아들' || m.role === '딸')) kidId.set(m, 'kid' + vk++); });
   kids.forEach((m, i) => { if (!kidId.has(m)) kidId.set(m, `kidx${i}|${m.name || ''}`); });
 
-  return { life, D, by: result.birthYear, row, owns, years, married, marks, spAt, momAt, dadAt, industryAt, pet, kids, kidBorn, seedBase, kidId };
+  return { life, D, by: result.birthYear, row, owns, years, married, marks, spAt, momAt, dadAt, indepAt, industryAt, pet, kids, kidBorn, seedBase, kidId };
 }
 
 // 가족 한 사람에 생김새를 붙임 (마을과 같은 머리 · 옷). 그림(px)은 p.look 이 있으면 그것을 씀
@@ -427,7 +431,9 @@ function familyAt(ctx, a, { all = false } = {}) {
   const wed = ctx.married(a);
   const mom = parentAt(ctx, '어머니', ctx.momAt, a);
   const dad = parentAt(ctx, '아버지', ctx.dadAt, a);
-  const withParents = !wed && (mom.alive || dad.alive) && a < 30;
+  // 부모님 집: 미혼 · 부모님 생존 · 30세 전 · 아직 독립 전 (마을 화면 villageData houseOf 와 같은 규칙, 11/30)
+  const indep = ctx.indepAt != null && a >= ctx.indepAt;
+  const withParents = !wed && !indep && (mom.alive || dad.alive) && a < 30;
   if (withParents || all) {
     if (mom.alive) out.push({ id: 'mom', label: '엄마', gender: 'F', age: mom.age });
     if (dad.alive) out.push({ id: 'dad', label: '아빠', gender: 'M', age: dad.age });
