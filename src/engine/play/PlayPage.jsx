@@ -577,7 +577,9 @@ function PlayPage() {
     setLife((x) => ({ ...x, ...patch }));
     if (yr.current.data) yr.current.data = { ...yr.current.data, ...patch };
     if (dto.message) pushLines([{ age: prev.currentAge ?? dto.logAge, kind: 'dec', text: dto.message, ...(hasFx ? { fx } : {}) }]);
-  }, [pushLines]);
+    // 이민 가기: 창을 닫고 다시 불러오면 목적지 창이 뜸 (11/30)
+    if (dto.reload) { setShopOpen(false); reload(); }
+  }, [pushLines, reload]);
   const closeShop = useCallback(() => setShopOpen(false), []);
   // C21 옷 가게: 인생을 불러오면 입은 착장을 받아 두고, 사거나 갈아입으면 돈·착장만 바꿈
   const wearLifeId = life?.lifeId;
@@ -712,7 +714,10 @@ function PlayPage() {
 
   const year = life.birthYear + life.currentAge;
   const countryName = life.countryName || life.currentCountry;
-  const countryText = countryWithHist(countryName, life.histName);
+  // 출생 칸은 태어난 나라 이름 + 당시 국가명(histName 은 태어난 나라·태어난 해 기준), 거주·장면 설명은 사는 나라 (11/30)
+  const bornName = life.birthCountryName || (life.birthCountry === life.currentCountry ? countryName : life.birthCountry);
+  const countryText = countryWithHist(bornName, life.histName);
+  const liveText = life.birthCountry === life.currentCountry ? countryText : countryName;
   // 학교·일 없는 6~17세(YOUTH)는 13세부터 '청소년 시절'
   const stageText = (life.stageCode === 'YOUTH' && life.currentAge >= 13 ? '청소년 시절' : STAGE[life.stageCode])
     || (life.currentAge < 6 ? '아기 시절' : '');
@@ -788,7 +793,7 @@ function PlayPage() {
             style={{ '--tier': tier.color, '--tier-edge': tier.edge }}>
             <Guilloche />
             {/* 진한 등급색 띠 + 오른쪽 흰 알약 칩(안에 등급색 점). 등급이 바뀐 해엔 한 번 반짝임 */}
-            <div className="pp-id-top" key={tier.key}><span>신원 기록 · {life.birthCountry}</span><span className="pp-id-chip"><i className="pp-id-dot" aria-hidden="true" />{tier.title}</span></div>
+            <div className="pp-id-top" key={tier.key}><span>신원 기록 · {life.currentCountry}</span><span className="pp-id-chip"><i className="pp-id-dot" aria-hidden="true" />{tier.title}</span></div>
             {tierSeen.pop && <span key={tierSeen.pop.k} className={'pp-tier-pop ' + tierSeen.pop.dir} role="status">{tierSeen.pop.dir === 'up' ? '▲' : '▼'} {tier.title}</span>}
             <div className="pp-id-in">
               <Portrait gender={life.gender} age={life.currentAge} costume={life.costume || wear} />
@@ -859,6 +864,18 @@ function PlayPage() {
                       {q.achieved == null && q.live === 'NOW' && <em className="pp-qnow" title="끝날 때 상태로 판정해요. 지금은 조건을 채우고 있어요."> 지금 달성 중</em>}</b>
                     {q.description && <small>{q.description}</small>}
                     {/* 기대수명 퀘스트: 태어난 해 기대수명 기준이라 화면 오른쪽 나라 칸(지금 해 기대수명)과 헷갈리지 않게 목표 나이를 바로 보여 줌 (11/24) */}
+                    {/* 빚 없이 마치기: 돈을 번 적이 있어야 달성 (어릴 때 끝나면 미달성, 11/30) → 아직 번 적 없으면 안내 */}
+                    {q.questType === 'ASSETS' && q.achieved == null && !(life.income > 0 || life.jobStatus) && (
+                      <small className="pp-qgoal">일해서 돈을 벌어 본 뒤에 마쳐야 달성돼요</small>
+                    )}
+                    {/* 행복한 노후: 65세 이상 살고 끝날 때 행복 N 이상 → 아직 65세 전이면 남은 해, 넘었으면 지금 행복을 보여 줌 (11/30) */}
+                    {q.questType === 'HAPPINESS' && q.achieved == null && Number.isFinite(Number(q.targetValue)) && (
+                      <small className="pp-qgoal">
+                        {life.currentAge < 65
+                          ? `65세까지 ${65 - life.currentAge}년 남았어요 · 지금 행복 ${Math.round(life.happiness)} / ${Number(q.targetValue)}`
+                          : `지금 행복 ${Math.round(life.happiness)} / ${Number(q.targetValue)} · 끝날 때 이 이상이면 성공`}
+                      </small>
+                    )}
                     {q.questType === 'AGE_EXP' && life.lifeExpectancy != null && Number.isFinite(Number(q.targetValue)) && (
                       <small className="pp-qgoal">
                         목표 {Math.ceil(life.lifeExpectancy + Number(q.targetValue))}세까지 (태어난 해 기대수명 {Math.round(life.lifeExpectancy)}세 + {Number(q.targetValue)}년)
@@ -889,7 +906,7 @@ function PlayPage() {
               place={placeOf(life)} urban={life.isUrban === 'Y'} family={homeFamily(life)}
               house={houseOf(life)} vehicle={vehicleOf(life)} costume={life.costume || wear}
               industry={life.jobIndustry} pet={petOf(life)} happiness={life.happiness} />
-            <p className="pp-scenecap"><Flag cc={life.currentCountry} />{countryText} · {town} · {stageText}{life.jobStatus === 'EMPLOYED' && life.jobName ? ` · ${life.jobName}` : ''}</p>
+            <p className="pp-scenecap"><Flag cc={life.currentCountry} />{liveText} · {town} · {stageText}{life.jobStatus === 'EMPLOYED' && life.jobName ? ` · ${life.jobName}` : ''}</p>
           </section>
 
           {ended ? (
@@ -1076,13 +1093,21 @@ function PlayPage() {
       </div>
 
       {/* C10 이민 목적지 ('떠난다'를 고른 뒤) - 나라를 옮기는 큰 결정이라 두 번 눌러 결정 */}
+      {/* 돈 쓰기 '이민 가기'면 나라별 비용(life.destCosts)을 같이 보여 줌 (잘사는 나라일수록 비쌈, 11/30) */}
       <DecisionModal open={showDest} label="이주 결정" meta={`${life.currentAge}세 · ${year}년`}
         title="어디로 떠날까요?"
-        text="잘사는 나라일수록 행복은 오르지만, 이민자라 소득은 깎여요."
-        options={(life.destinations || []).map((d) => ({
-          key: d.countryCode, code: d.countryCode, title: d.nameKo || d.countryCode, tag: d.tierName,
-          sub: d.gdpPerCapita ? `1인당 GDP ${money(d.gdpPerCapita)}` : undefined, armed: destPick === d.countryCode,
-        }))}
+        text={life.destCosts
+          ? '잘사는 나라일수록 이민 비용(정착 자금)이 비싸고 행복은 오르지만, 이민자라 소득은 깎여요. 비용을 낼 수 있는 나라만 보여요. 상위·중상위 나라는 지식 60 이상이거나 대학을 나와야 갈 수 있어요.'
+          : '잘사는 나라일수록 행복은 오르지만, 이민자라 소득은 깎여요.'}
+        options={(life.destinations || []).map((d) => {
+          const cost = life.destCosts?.[d.countryCode];
+          const gdp = d.gdpPerCapita ? `1인당 GDP ${money(d.gdpPerCapita)}` : '';
+          return {
+            key: d.countryCode, code: d.countryCode, title: d.nameKo || d.countryCode, tag: d.tierName,
+            sub: [cost != null ? `이민 비용 ${won(cost, life.krwPerUsd)}` : '', gdp].filter(Boolean).join(' · ') || undefined,
+            armed: destPick === d.countryCode,
+          };
+        })}
         busy={busy}
         onPick={(o) => (destPick === o.code ? decide('/api/engine/destination', { countryCode: o.code }) : setDestPick(o.code))}
         auto={decKind === 'dest' ? decAuto : undefined}

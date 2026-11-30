@@ -55,7 +55,7 @@ function ShopSheet({ open = true, life, age, guestToken, waitIdle, onDone, onClo
       setArmed(null);
       setData(res.data);
       setMsg(res.data.message || '');
-      onDone(res.data);
+      onDone(body.itemId === 'DO_MIGRATE' ? { ...res.data, reload: true } : res.data);
     } catch (err) {
       setMsg(errText(err));
     } finally {
