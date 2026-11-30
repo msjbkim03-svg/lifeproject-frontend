@@ -146,16 +146,20 @@ function useChat(countryCode, me) {
   const hat = me.costume?.hat || null;
   const ride = me.costume?.ride || null;
   useEffect(() => {
-    if (!connected || !stompRef.current) return;
+    // 연결이 잠깐 끊긴 순간(connected 상태가 아직 true)에 보내면 stompjs 가 오류를 던져 게임 화면 전체가 꺼짐
+    // → 실제로 연결돼 있을 때만 보내고, 그래도 실패하면 무시 (다시 연결되면 onConnect → connected 가 바뀌어 여기서 다시 보냄) (11/30)
+    if (!connected || !stompRef.current?.connected) return;
     const currentToken = localStorage.getItem("token");
-    stompRef.current.publish({
-      destination: `/app/chat/${countryCode}/join`,
-      body: JSON.stringify({
-        token: currentToken, memberId: myId, guestToken: currentToken ? null : localStorage.getItem("guestToken"),
-        clientId: clientIdRef.current,
-        age: me.age, gender: me.gender, costume: { hair, top, hat, ride }, ...myPos.current,
-      }),
-    });
+    try {
+      stompRef.current.publish({
+        destination: `/app/chat/${countryCode}/join`,
+        body: JSON.stringify({
+          token: currentToken, memberId: myId, guestToken: currentToken ? null : localStorage.getItem("guestToken"),
+          clientId: clientIdRef.current,
+          age: me.age, gender: me.gender, costume: { hair, top, hat, ride }, ...myPos.current,
+        }),
+      });
+    } catch { /* 연결이 끊기는 중이면 무시 */ }
   }, [connected, myId, countryCode, me.age, me.gender, hair, top, hat, ride]);
 
   useEffect(() => {
@@ -180,7 +184,9 @@ function useChat(countryCode, me) {
     const t = Date.now();
     if (!placeChanged && p.walking && lastMove.current.walking && t - lastMove.current.at < MOVE_MS) return;
     lastMove.current = { at: t, walking: p.walking };
-    stomp.publish({ destination: `/app/chat/${countryCode}/move`, body: JSON.stringify(myPos.current) });
+    try {
+      stomp.publish({ destination: `/app/chat/${countryCode}/move`, body: JSON.stringify(myPos.current) });
+    } catch { /* 연결이 끊기는 중이면 무시 (다시 연결되면 join 으로 위치를 다시 보냄) */ }
   }, [countryCode]);
 
   const bubbleOf = (id) => {
@@ -232,11 +238,15 @@ function useChat(countryCode, me) {
       return;
     }
     setError("");
-    stompRef.current.publish({
-      destination: `/app/chat/${countryCode}`,
-      // 게임하는 동안 토큰이 자동 연장(New-Token)될 수 있어서 보내는 순간의 토큰을 새로 읽음
-      body: JSON.stringify({ token: localStorage.getItem("token"), content }),
-    });
+    try {
+      stompRef.current.publish({
+        destination: `/app/chat/${countryCode}`,
+        // 게임하는 동안 토큰이 자동 연장(New-Token)될 수 있어서 보내는 순간의 토큰을 새로 읽음
+        body: JSON.stringify({ token: localStorage.getItem("token"), content }),
+      });
+    } catch {
+      setError("채팅 서버에 연결하는 중이에요. 잠깐 뒤에 다시 보내 주세요.");
+    }
   };
 
   return {

@@ -15,6 +15,8 @@ const METHOD_HINT = {
   TFR: '합계출산율 ÷ (최대 나이 − 30 + 1)로 계산해요. 기본 확률은 통계가 없을 때만 써요.',
   UNEMPLOYMENT: '실업률 ÷ 100 × 0.4로 계산해요. 기본 확률은 통계가 없을 때만 써요.',
   SPOUSE_DEATH: '엔진 생명표(배우자의 사망 확률)로 계산해요. 기본 확률은 쓰이지 않아요.',
+  CRIME: '기본 확률 × 성별(여성 0.08배) × 나라 수감률 배율이에요.',
+  INDEPEND: '기본 확률 × 권역 배율(동아시아 1.3 · 동남아 0.8 · 중앙아 0.6 · 남·서아시아 0.5)이에요.',
 };
 
 function TemplateCard({ template, onSaved }) {
@@ -35,6 +37,12 @@ function TemplateCard({ template, onSaved }) {
   const num = (v) => (v === '' ? null : Number(v));
 
   const submit = () => {
+    // 빈칸이면 서버에 보내지 않음 (서버도 같은 검사를 함)
+    if (num(f.baseProb) == null || num(f.minAge) == null || num(f.maxAge) == null) {
+      setMsg('');
+      setErr('기본 확률, 최소 나이, 최대 나이를 모두 입력해 주세요.');
+      return;
+    }
     setSaving(true);
     setErr('');
     setMsg('');
