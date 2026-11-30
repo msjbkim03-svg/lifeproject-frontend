@@ -107,6 +107,8 @@ function CostumeSheet({ life, guestToken, waitIdle, onDone, onClose }) {
   };
 
   const wear = data?.wear || {};
+  // 상점 프로필(거울)에서는 탈것을 제외하고 모자·머리·옷만 적용
+  const profileWear = { hat: wear.hat, hair: wear.hair, top: wear.top };
   const items = data?.items || [];
   const lookWith = (costume) => lookOf({ gender: life.gender, age: life.currentAge, costume });
 
@@ -139,8 +141,8 @@ function CostumeSheet({ life, guestToken, waitIdle, onDone, onClose }) {
         </div>
         <div className={styles.body}>
           <div className={styles.top}>
-            <div className={styles.mirror + (wear.ride ? " " + styles.mirrorRide : "")}>
-              <Figure look={lookWith(wear)} />
+            <div className={styles.mirror}>
+              <Figure look={lookWith(profileWear)} />
             </div>
             <div>
               <h2 id="costumeTitle" className={styles.title}>
@@ -167,11 +169,16 @@ function CostumeSheet({ life, guestToken, waitIdle, onDone, onClose }) {
                 {items.filter((c) => c.part === part).map((c) => {
                   const minAge = COSTUMES[c.look]?.minAge || 0;
                   const locked = life.currentAge < minAge;
-                  const hasRide = Boolean(key === "ride" ? c.look : wear.ride);
+                  // 탈것 탭일 때만 탈것 미리보기를 적용하고, 모자·머리·옷 탭에서는 탈것을 제외해 가려지지 않게 표시
+                  // 머리 탭에서는 착용 중인 모자도 임시로 빼서 머리 모양과 색이 잘 보이게 표시
+                  const hasRide = key === "ride" && Boolean(c.look);
+                  const previewCostume = key === "hair"
+                    ? { ...profileWear, hat: null, [key]: c.look }
+                    : { ...profileWear, [key]: c.look };
                   return (
                     <li key={c.costumeId} className={styles.row + (c.equipped === "Y" ? " " + styles.on : "") + (locked ? " " + styles.locked : "")}>
                       <span className={styles.preview + (hasRide ? " " + styles.previewRide : "")}>
-                        <Figure look={lookWith({ ...wear, [key]: c.look })} />
+                        <Figure look={lookWith(previewCostume)} />
                         {locked && (
                           <span className={styles.lockOverlay} aria-hidden="true">
                             <PadlockIcon size={24} />

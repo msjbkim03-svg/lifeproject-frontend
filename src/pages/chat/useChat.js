@@ -39,7 +39,7 @@ function useChat(countryCode, me) {
   const [players, setPlayers] = useState([]);
   const [error, setError] = useState("");
   const [connected, setConnected] = useState(false);
-  const [currentPlace, setCurrentPlace] = useState(me.place || "home"); // 현재 보고 있는 장소 (장소별 9명 정원 계산용)
+  const [currentPlace, setCurrentPlace] = useState(me.place || "home"); // 현재 보고 있는 장소 (장소별 10명 정원 계산용)
   const [now, setNow] = useState(() => Date.now());
   const atHome = currentPlace === "home"; // 집 안에서는 다른 사람이 안 보여서 말도 막음
   const stompRef = useRef(null);
