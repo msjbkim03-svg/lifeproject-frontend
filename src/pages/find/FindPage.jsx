@@ -181,6 +181,11 @@ function FindPage() {
             </>
           ) : (
             <>
+              {/* 구글 가입 계정 안내 (정보 = 파란색, 두 줄) */}
+              <div className={styles.googleTip}>
+                <strong>Google로 가입한 계정은 찾기를 쓸 수 없어요.</strong>
+                <span>로그인 화면에서 Google 로그인을 이용해 주세요.</span>
+              </div>
               {/* 비밀번호 찾기만 아이디 입력 */}
               {tab === "RESET_PW" && (
                 <>
