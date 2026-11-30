@@ -120,11 +120,11 @@ function EditPage() {
 
   // 2. 닉네임 중복 확인 (원래 닉네임 그대로면 확인 필요 없음)
   const checkNickname = async () => {
-    if (nickname === my.nickname) { setNickErr(false); return setNickMsg("지금 쓰는 닉네임이에요."); }
-    const nick = nickname.trim();
+    const nick = nickname.trim(); // 앞뒤 공백은 빼고 비교 (서버도 trim 해서 저장, 11/30)
+    if (nick === my.nickname) { setNickErr(false); return setNickMsg("지금 쓰는 닉네임이에요."); }
     if (nick.length < 2 || nick.length > 10) { setNickErr(true); return setNickMsg("닉네임은 2~10자로 입력해 주세요."); }
     try {
-      const resp = await client.get("/api/members/checkNickname", { params: { nickname } });
+      const resp = await client.get("/api/members/checkNickname", { params: { nickname: nick } });
       if (resp.data.available) {
         setNickErr(false);
         setNickMsg("사용할 수 있는 닉네임이에요.");
@@ -178,7 +178,10 @@ function EditPage() {
     setMessage("");
     setError("");
     if (!isGoogle && !currentPassword) return setError("현재 비밀번호를 입력해 주세요.");
-    if (!isGoogle && newPassword && newPassword !== newPasswordCheck) return setError("새 비밀번호 확인이 맞지 않아요.");
+    // 새 비밀번호를 바꾸는지: 공백만 넣으면 서버도 안 바꾸니까(isBlank) 같은 기준으로 봄 (11/30)
+    const pwChanging = !isGoogle && newPassword.trim() !== "";
+    if (!isGoogle && newPassword !== "" && !pwChanging) return setError("새 비밀번호에 공백만 넣을 수 없어요. 안 바꾸려면 비워 두세요.");
+    if (pwChanging && newPassword !== newPasswordCheck) return setError("새 비밀번호 확인이 맞지 않아요.");
     if (!isGoogle && emailChanged && !emailCode) return setError("이메일을 바꾸려면 새 이메일로 받은 인증번호를 입력해 주세요.");
     if (!/^01[0-9]{8,9}$/.test(phone.replace(/-/g, ""))) return setError("전화번호를 올바르게 입력해 주세요. (예: 010-1234-5678)");
 
@@ -188,7 +191,7 @@ function EditPage() {
         nickname, email, phone, currentPassword, newPassword, newPasswordCheck, emailCode,
       });
       // 비밀번호를 바꿨으면 예전 토큰은 더 못 씀 → 로그아웃하고 새 비밀번호로 다시 로그인
-      if (newPassword) {
+      if (pwChanging) {
         localStorage.removeItem("token");
         localStorage.removeItem("nickname");
         localStorage.removeItem("memberRole");
@@ -198,6 +201,7 @@ function EditPage() {
       // 헤더 닉네임도 바꾸기 (서버가 앞뒤 공백을 자른 값으로)
       localStorage.setItem("nickname", resp.data.nickname);
       setMy({ ...my, nickname: resp.data.nickname, email: email.trim().toLowerCase(), phone: phone.replace(/-/g, "") });
+      setNickname(resp.data.nickname); // 입력칸도 공백을 자른 저장 값으로 (11/30)
       setCurrentPassword("");
       setNewPassword("");
       setNewPasswordCheck("");

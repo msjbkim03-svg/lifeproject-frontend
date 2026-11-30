@@ -4,6 +4,7 @@ import client from "../../api/api";
 import Button from "../../common/ui/Button";
 import { formatPhone } from "../../utils/phone";
 import { formatErrorMsg } from "../../utils/bannedMsg";
+import RecaptchaBox from "../join/RecaptchaBox";
 import styles from "./LoginPage.module.css";
 
 // 구글 OAuth 클라이언트 ID (Google Cloud Console - lifeproject)
@@ -37,6 +38,10 @@ function LoginPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false); // 로그인 중 (연타로 요청 여러 번 막기)
+  // 로봇 확인 (11/30): 같은 컴퓨터에서 5번 틀리면 서버가 captchaRequired 를 보냄 → 체크박스를 보여 줌
+  const [captchaNeeded, setCaptchaNeeded] = useState(false);
+  const [captchaToken, setCaptchaToken] = useState(""); // 체크하면 구글이 준 토큰, 안 했거나 풀리면 ''
+  const captchaWidgetIdRef = useRef(null);
   // 회원 인생과 비회원 인생 중 무엇을 이어갈지 묻는 중이면 로그인 응답을 여기 잠깐 맡겨 둠
   // (고르기 전에 팝업을 닫으면 로그인하지 않은 것으로 → 하던 비회원 인생이 그대로 이어짐)
   const [pending, setPending] = useState(null);
@@ -297,13 +302,19 @@ function LoginPage() {
     if (!loginId || !password) {
       return setError("아이디와 비밀번호를 입력해 주세요.");
     }
+    if (captchaNeeded && !captchaToken) {
+      return setError("로봇이 아님을 확인해 주세요.");
+    }
 
     setBusy(true);
     try {
       // 비회원으로 하던 인생이 있으면 그 임시 토큰도 같이 보냄 (서버가 회원 인생으로 전환)
       const guestToken = localStorage.getItem("guestToken");
 
-      const resp = await client.post("/api/members/login", { loginId, password, guestToken });
+      const resp = await client.post("/api/members/login", {
+        loginId, password, guestToken,
+        captchaToken: captchaNeeded ? captchaToken : null, // 로봇 확인 칸이 보일 때만
+      });
 
       // 회원에게 이미 진행 중인 인생이 있는데 비회원으로 하던 인생도 있음 → 저장하기 전에 어느 쪽을 이어갈지 물어봄
       if (resp.data.guestPending) {
@@ -317,6 +328,12 @@ function LoginPage() {
       goBack(resp.data.guestConverted);
     } catch (err) {
       setError(err.response?.data?.message || "아이디 또는 비밀번호가 맞지 않아요.");
+      if (err.response?.data?.captchaRequired) setCaptchaNeeded(true);
+      // 로봇 확인 토큰은 한 번만 쓸 수 있어서, 틀리면 체크박스를 비워 다시 체크하게 함
+      if (captchaToken) {
+        if (captchaWidgetIdRef.current !== null) window.grecaptcha?.reset(captchaWidgetIdRef.current);
+        setCaptchaToken("");
+      }
     } finally {
       setBusy(false);
     }
@@ -492,6 +509,16 @@ function LoginPage() {
           <label className={styles.label}>비밀번호</label>
           <input className={styles.input} type="password" value={password}
             onChange={(e) => setPassword(e.target.value)} />
+
+          {/* 로봇 확인 (같은 컴퓨터에서 5번 틀린 뒤부터, 회원가입과 같은 체크박스) */}
+          {captchaNeeded && (
+            <div className={styles.captcha}>
+              <RecaptchaBox
+                onChange={setCaptchaToken}
+                onWidgetId={(id) => { captchaWidgetIdRef.current = id; }}
+              />
+            </div>
+          )}
 
           {/* 안내 문구 (회원가입·비밀번호 변경을 마치고 왔을 때) */}
           {notice && !error && <div className={styles.noticeBox}>{notice}</div>}
