@@ -783,3 +783,25 @@ html { scrollbar-gutter: stable; }
 .dec-will .dec-will-h { flex: 0 0 100%; padding-left: 64px; box-sizing: border-box; }
 .dec-will span { padding-top: 8px; white-space: nowrap; width: 56px; flex: none; }
 .dec-name textarea { flex: 1; min-width: 0; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line, #c9d1dc); background: var(--panel, #fff); color: inherit; font: inherit; resize: vertical; }
+
+/* ───── 공통 푸터 (11/30, 시안 01 기본 3단) ───── */
+.site-foot { padding: var(--sp-5) var(--sp-4) var(--sp-6); }
+.site-foot-in {
+  max-width: 1200px; margin: 0 auto; box-sizing: border-box;
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-5);
+  padding: 28px 32px; border-radius: var(--radius-lg);
+  background: var(--glass); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  border: var(--border);
+}
+.site-foot-brand { display: flex; flex-direction: column; gap: 10px; }
+.site-foot-logo { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-display); font-size: 24px; color: var(--ink); text-decoration: none; width: max-content; }
+.site-foot-brand p { margin: 0; font-size: 14px; line-height: 1.6; color: var(--ink-sub); word-break: keep-all; }
+.site-foot-nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 16px; align-content: start; font-size: 14px; }
+.site-foot-nav a, .site-foot-nav button { color: var(--ink-sub); text-decoration: none; background: none; border: 0; padding: 4px 0; font: inherit; text-align: left; cursor: pointer; width: max-content; }
+.site-foot-nav a:hover, .site-foot-nav button:hover { color: var(--primary); text-decoration: underline; }
+.site-foot-src { display: flex; flex-direction: column; gap: 6px; font-size: 13px; line-height: 1.6; color: var(--ink-light); word-break: keep-all; }
+.site-foot-src b { color: var(--ink); font-weight: 600; }
+.site-foot-copy { font-family: var(--font-mono); }
+@media (max-width: 760px) {
+  .site-foot-in { grid-template-columns: 1fr; gap: var(--sp-4); padding: 22px 20px; }
+}
