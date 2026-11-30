@@ -784,24 +784,35 @@ html { scrollbar-gutter: stable; }
 .dec-will span { padding-top: 8px; white-space: nowrap; width: 56px; flex: none; }
 .dec-name textarea { flex: 1; min-width: 0; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line, #c9d1dc); background: var(--panel, #fff); color: inherit; font: inherit; resize: vertical; }
 
-/* ───── 공통 푸터 (11/30, 시안 01 기본 3단) ───── */
+/* ───── 공통 푸터 (11/30, 시안 09 머리띠 패널) ─────
+   위: 머리띠(--band) + 왼쪽 강조색 막대 · 로고 + [새로 태어나기]
+   아래: 3단 (이 게임은 / 바로가기 / 데이터 출처) - 색은 모두 테마 변수라 다크도 그대로 맞음 */
 .site-foot { padding: var(--sp-5) var(--sp-4) var(--sp-6); }
 .site-foot-in {
-  max-width: 1200px; margin: 0 auto; box-sizing: border-box;
-  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-5);
-  padding: 28px 32px; border-radius: var(--radius-lg);
-  background: var(--glass); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
-  border: var(--border);
+  max-width: 1200px; margin: 0 auto; box-sizing: border-box; overflow: hidden;
+  border-radius: var(--radius-lg); background: var(--panel); border: var(--border); box-shadow: var(--shadow);
 }
-.site-foot-brand { display: flex; flex-direction: column; gap: 10px; }
-.site-foot-logo { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-display); font-size: 24px; color: var(--ink); text-decoration: none; width: max-content; }
-.site-foot-brand p { margin: 0; font-size: 14px; line-height: 1.6; color: var(--ink-sub); word-break: keep-all; }
-.site-foot-nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 16px; align-content: start; font-size: 14px; }
-.site-foot-nav a, .site-foot-nav button { color: var(--ink-sub); text-decoration: none; background: none; border: 0; padding: 4px 0; font: inherit; text-align: left; cursor: pointer; width: max-content; }
-.site-foot-nav a:hover, .site-foot-nav button:hover { color: var(--primary); text-decoration: underline; }
-.site-foot-src { display: flex; flex-direction: column; gap: 6px; font-size: 13px; line-height: 1.6; color: var(--ink-light); word-break: keep-all; }
-.site-foot-src b { color: var(--ink); font-weight: 600; }
+.site-foot-band {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px;
+  padding: 16px 28px 16px 24px; background: var(--band); border-left: 6px solid var(--band-bar);
+}
+.site-foot-logo { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-display); font-size: 24px; color: var(--ink); text-decoration: none; }
+.site-foot-start {
+  padding: 10px 22px; border-radius: var(--radius-pill); border: 0; cursor: pointer;
+  background: var(--ink); color: var(--panel); font: inherit; font-size: 14px; font-weight: 600;
+  transition: background 0.15s var(--ease);
+}
+.site-foot-start:hover { background: var(--light-hover); }
+.site-foot-body { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-5); padding: 24px 28px 26px; }
+.site-foot-col { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.site-foot-col b { font-size: 13px; font-weight: 600; color: var(--ink); }
+.site-foot-col p { margin: 0; font-size: 14px; line-height: 1.6; color: var(--ink-sub); word-break: keep-all; }
+.site-foot-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 16px; font-size: 14px; }
+.site-foot-links a, .site-foot-links button { color: var(--ink-sub); text-decoration: none; background: none; border: 0; padding: 2px 0; font: inherit; text-align: left; cursor: pointer; width: max-content; }
+.site-foot-links a:hover, .site-foot-links button:hover { color: var(--primary); text-decoration: underline; }
+.site-foot-src { font-size: 13px; line-height: 1.6; color: var(--ink-light); word-break: keep-all; }
 .site-foot-copy { font-family: var(--font-mono); }
 @media (max-width: 760px) {
-  .site-foot-in { grid-template-columns: 1fr; gap: var(--sp-4); padding: 22px 20px; }
+  .site-foot-band { padding: 14px 18px 14px 16px; }
+  .site-foot-body { grid-template-columns: 1fr; gap: var(--sp-4); padding: 20px 18px 22px; }
 }
