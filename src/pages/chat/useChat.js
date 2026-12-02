@@ -11,8 +11,8 @@ import { Client } from "@stomp/stompjs";
 import client from "../../api/api";
 import { formatErrorMsg } from "../../utils/bannedMsg";
 
-const API_BASE = `http://${window.location.hostname}`;
-const WS_URL = `ws://${window.location.hostname}/ws`;
+const API_BASE = `https://dev2.mylifemy.online`;
+const WS_URL = `wss://dev2.mylifemy.online/ws`;
 const PLACE_LIMIT = 10; // 장소별 대화 정원 (선착순 10명까지 채팅 가능, 11번째부터는 화면에 보이되 채팅만 제한)
 const BUBBLE_MS = 2000;
 const ERROR_MS = 3000;
