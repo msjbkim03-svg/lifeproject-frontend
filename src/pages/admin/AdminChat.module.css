@@ -14,6 +14,7 @@
   min-width: 260px;
   gap: var(--sp-2);
 }
+
 .wordForm input { flex: 1; }
 .wordFilter { width: 220px; }
 
