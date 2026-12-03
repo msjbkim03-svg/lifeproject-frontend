@@ -36,19 +36,28 @@ export const ppp = (usd, k) => {
 // 특성 칸 한 줄: 지금 인생에 실제로 곱해지는 효과 (효과값이 없으면 기본)
 //   INVEST: 투자 성공 확률 50% × (1 + 효과값)   (윤아님 applyChoice)
 //   DISEASE·LOVE: 그 이벤트가 일어날 확률 × (1 + 효과값)   (윤아님 occurTraitRate)
-//   STUDY: 타고난 공부 재능 + 효과값 (효과 표에 없으면 (레벨-1) × 0.25, 엔진 studyEffect)
+//   STUDY: 타고난 공부 재능 + 효과값 (효과 표에 없으면 (레벨-1) × 0.13, 엔진 studyEffect)
+//          재능은 평균 0·표준편차 1 점수라서, 화면에는 "재능이 같은 또래보다 높을 확률" Φ(효과값)으로 보여 줌
+//          효과 표 Lv1~5 = 0 / 0.13 / 0.25 / 0.39 / 0.52 → 50% / 55% / 60% / 65% / 70% (레벨당 +5%p, 투자와 같은 폭)
+// 표준정규분포 누적확률 Φ(x) (Abramowitz-Stegun 근사, 오차 0.0000002 이하)
+const normCdf = (x) => {
+  const z = Math.abs(x) / Math.SQRT2;
+  const k = 1 / (1 + 0.3275911 * z);
+  const erf = 1 - (((((1.061405429 * k - 1.453152027) * k) + 1.421413741) * k - 0.284496736) * k + 0.254829592) * k * Math.exp(-z * z);
+  return x >= 0 ? (1 + erf) / 2 : (1 - erf) / 2;
+};
 export const traitLine = (t) => {
-  const e = t.effect ?? (t.traitId === 'STUDY' ? (t.level - 1) * 0.25 : 0);
+  const e = t.effect ?? (t.traitId === 'STUDY' ? (t.level - 1) * 0.13 : 0);
   const pct = (v) => `${v > 0 ? '+' : '−'}${Math.round(Math.abs(v) * 100)}%`;
   if (!e) {
-    const base = { INVEST: '투자 성공 확률 50% (기본)', DISEASE: '병에 걸릴 확률 기본', LOVE: '좋은 만남 확률 기본', STUDY: '공부 재능 기본' };
+    const base = { INVEST: '투자 성공 확률 50% (기본)', DISEASE: '병에 걸릴 확률 기본', LOVE: '좋은 만남 확률 기본', STUDY: '또래보다 공부 잘할 확률 50% (기본)' };
     return { on: false, text: base[t.traitId] || '효과 없음' };
   }
   switch (t.traitId) {
     case 'INVEST': return { on: true, text: `투자 성공 확률 ${Math.round(50 * (1 + e))}%` };
     case 'DISEASE': return { on: true, text: `병에 걸릴 확률 ${pct(e)}` };
     case 'LOVE': return { on: true, text: `좋은 만남 확률 ${pct(e)}` };
-    case 'STUDY': return { on: true, text: `공부 재능 ${e > 0 ? '+' : ''}${e.toFixed(2)} (또래 대비)` };
+    case 'STUDY': return { on: true, text: `또래보다 공부 잘할 확률 ${Math.round(normCdf(e) * 100)}%` };
     default: return { on: true, text: `효과 ${e}` };
   }
 };
