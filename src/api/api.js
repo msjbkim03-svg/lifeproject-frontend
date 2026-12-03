@@ -1,8 +1,8 @@
 import axios from 'axios';
 
-// 백엔드 주소 (nginx가 443으로 받아 서버 8080으로 넘김)
+// 백엔드 주소: 로컬 개발(npm run dev)은 .env.development.local 의 VITE_API_URL, 없으면 배포 서버
 const client = axios.create({
-  baseURL: `https://dev1.nextlife.now`
+  baseURL: import.meta.env.VITE_API_URL || `https://dev2.mylifemy.online`
 });
 
 // 토큰 안의 만료 시각(exp)이 지났는지 확인 (형식이 깨졌거나 exp가 없어도 만료로 처리)
