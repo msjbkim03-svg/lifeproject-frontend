@@ -77,14 +77,21 @@ function poeticEnd(cause, age) {
   return '조용히 눈을 감음';
 }
 
+// 소득 위치 → ['상위'|'하위', 숫자(소수 1자리), 0.1% 미만인지]  (반올림해서 0%로 보이지 않게)
+function incomePos(p) {
+  const side = p > 50 ? '하위' : '상위';
+  const v = Math.round((p > 50 ? 100 - p : p) * 10) / 10;
+  return v < 0.1 ? [side, 0.1, true] : [side, v, false];
+}
+
 // 어른(19세 이상)은 본인 평균 소득 위치(상위/하위 N%), 18세 이하는 태어난 집 수저 (여권 카드 규칙과 같게)
 function shareTierText(r) {
   if ((r.deathAge ?? 0) <= 18) {
     return SPOONS[Math.max(1, Math.min(5, r.originClass || 3))]?.name || '보통 집안';
   }
   if (r.avgIncome && r.incomeTopPct != null) {
-    const p = r.incomeTopPct;
-    return p > 50 ? `소득 하위 ${Math.round((100 - p) * 10) / 10}%` : `소득 상위 ${p}%`;
+    const [side, v, under] = incomePos(r.incomeTopPct);
+    return `소득 ${side} ${v}%${under ? ' 미만' : ''}`;
   }
   return '소박한 살림';
 }
@@ -613,7 +620,7 @@ function ResultView() {
               </>
             ) : (
               <>
-                <b className={styles.numVal}>{r.incomeTopPct == null ? '-' : r.incomeTopPct > 50 ? <>하위 {Math.round((100 - r.incomeTopPct) * 10) / 10}<small>%</small></> : <>상위 {r.incomeTopPct}<small>%</small></>}</b>
+                <b className={styles.numVal}>{r.incomeTopPct == null ? '-' : (() => { const [side, v, under] = incomePos(r.incomeTopPct); return <>{side} {v}<small>%{under ? ' 미만' : ''}</small></>; })()}</b>
                 <span className={styles.numSub}>아시아(등록된 나라) 사람들 가운데 · 한 해 평균 {money(r.avgIncome)}</span>
               </>
             )}
