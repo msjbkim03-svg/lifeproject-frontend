@@ -27,10 +27,18 @@
   padding: 10px 8px;
   color: var(--ink);
   border-bottom: 1px solid var(--line);
+  white-space: nowrap; /* 나라 · 이름 · 수명이 두 줄로 깨지지 않게 (12/03) */
 }
 
 .table tbody tr:hover {
   background: var(--panel-2);
+}
+
+/* 이름이 아주 길면 … (마우스를 올리면 전체 이름) */
+.name {
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* 사망 원인은 길 수 있어서 넘치면 … */
