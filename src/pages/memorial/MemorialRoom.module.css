@@ -293,6 +293,8 @@
 .bottom p { margin: 0 0 var(--sp-1); font-size: var(--fs-sm); color: var(--ink-sub); line-height: 1.6; word-break: keep-all; }
 .bottomActs { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-2); }
 .bottomActs > * { width: 100%; }
+/* 카카오톡 공유가 안 보일 때(남의 추모관) 인생 기록 버튼 하나만 남으면 한 줄을 꽉 채움 (12/03) */
+.bottomActs > :only-child { grid-column: 1 / -1; }
 
 /* 좁은 화면 */
 @media (max-width: 760px) {
