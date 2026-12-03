@@ -119,7 +119,7 @@ function LivesPage() {
           <table className={styles.table}>
             <thead>
               <tr>
-                <th>번째</th><th>나라</th><th>출생 연도</th><th>수명</th>
+                <th>번째</th><th>나라</th><th>이름</th><th>출생 연도</th><th>수명</th>
                 <th>사망 원인</th><th>퀘스트</th><th>포인트</th><th></th>
               </tr>
             </thead>
@@ -128,6 +128,7 @@ function LivesPage() {
                 <tr key={l.lifeId}>
                   <td>{l.lifeNo}</td>
                   <td>{l.birthCountryName}</td>
+                  <td>{l.name || "-"}</td>
                   <td>{l.birthYear}</td>
                   <td>{l.deathAge != null ? `${l.deathAge}세` : "-"}</td>
                   <td className={styles.cause}>{l.deathCause || "-"}</td>

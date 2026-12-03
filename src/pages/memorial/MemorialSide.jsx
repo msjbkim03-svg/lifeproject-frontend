@@ -32,7 +32,7 @@ function MemorialSide({ room, film, onCandle, onOpen, onCloseRoom }) {
       {film === null ? (
         <MemorialSlot label="초상" className={s.portrait} />
       ) : (
-        <MemorialPortrait gender={film?.film?.life?.gender} age={room.deathAge} costume={film?.wear} />
+        <MemorialPortrait gender={film?.film?.life?.gender} age={room.deathAge} costume={film?.wear} showRide />
       )}
 
       <h2 className={s.name}>{room.name}</h2>
