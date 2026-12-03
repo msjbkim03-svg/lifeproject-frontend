@@ -142,6 +142,7 @@ function MemorialRoomPage() {
   //   로컬(localhost)에서 눌러도 받은 사람이 열 수 있게 배포 주소로 (utils/shareUrl.js)
   //   카카오 키가 없거나 SDK 를 못 불러오면 → 모바일 공유창 → 그것도 안 되면 링크 복사
   const shareKakao = async () => {
+    if (!room?.mine) return; // 내 추모관만 공유 (버튼도 주인에게만 보임)
     const url = room.opened ? shareUrl(`/memorial/${lifeId}`) : shareUrl(`/result/${lifeId}?detail=1`);
     const title = room.opened ? `${room.name}의 추모관` : `${room.name}의 인생 기록`;
     const years = `${room.birthYear}–${room.deathYear} · ${room.deathAge}세`;
@@ -192,7 +193,6 @@ function MemorialRoomPage() {
     <main className={`page ${s.page}`}>
       {/* 위 길 표시 */}
       <div className={s.crumb}>
-        <span className={s.house}>⚰️</span>
         <Link to="/memorial">전생의 집</Link>
         <span>›</span>
         <b>{room.name}의 방</b>
@@ -228,7 +228,8 @@ function MemorialRoomPage() {
           <Button type="primary" block onClick={() => navi("/")}>나도 태어나 보기</Button>
           <div className={s.bottomActs}>
             <Button size="sm" onClick={() => navi(`/result/${lifeId}?detail=1`)}>인생 기록</Button>
-            <Button size="sm" onClick={shareKakao}>카카오톡 공유</Button>
+            {/* 카카오톡 공유는 내 추모관일 때만 (남의 추모관은 공유 버튼 숨김, 12/03) */}
+            {room.mine && <Button size="sm" onClick={shareKakao}>카카오톡 공유</Button>}
           </div>
           <Button size="sm" type="ghost" block onClick={() => navi("/memorial")}>다른 추모관 둘러보기 ›</Button>
         </Panel>

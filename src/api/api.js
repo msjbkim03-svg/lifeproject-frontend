@@ -1,5 +1,5 @@
 import axios from 'axios';
-// test
+
 // 백엔드 주소: 로컬 개발(npm run dev)은 .env.development.local 의 VITE_API_URL, 없으면 배포 서버
 const client = axios.create({
   baseURL: import.meta.env.VITE_API_URL || `https://dev2.mylifemy.online`
