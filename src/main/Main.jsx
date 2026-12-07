@@ -8,6 +8,8 @@
 //     방금 시작된 인생: 국기 · 나라 태어난 해 / 이름 · 성별 | 오른쪽 수저 그림 + 지금 상태(지금 N세 · N세에 떠남 · 그만둠) (11/26)
 //     방금 끝난 인생: 국기 · 이름 / 나라 · 사망 원인 | 오른쪽 큰 글자 수명 + 생몰년, 제목 옆 '추모관 →' (11/26)
 //   - 지구본 (11/30 동현님: 실시간 유저 기준): 금색 별 = 지금 플레이 중인 사람(사는 나라), 빈 원 = 최근 떠난 사람, 아래 한 줄에 실제 숫자
+//     (12/07: 0명이면 빨간 점 없음, '최근에 태어난 인생을 보여 줘요' 안내 줄도 없앰)
+//     (12/07: 떠남 = 1시간 안에 떠난 사람만 흩어지는 별가루로, 오래될수록 흐리게 + 새로 떠나면 지구본 아래 한 줄 알림 8초)
 //   - 실시간 숫자: useAsiaCounter() = 유엔 세계인구전망 2024 아시아 통계로 계산 (그대로 써도 됨)
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -132,7 +134,14 @@ function Main() {
               <span>오늘 떠남 <b>{Number(feed.counts.diedToday || 0).toLocaleString('ko-KR')}</b></span>
             </p>
           )}
-          {feed.counts && !feed.globeLive && <p className="ms-livehint">지금 플레이 중인 사람이 없어서 최근에 태어난 인생을 보여 줘요.</p>}
+          {/* 방금 떠난 사람 알림 (12/07): 자리는 늘 잡아 둬서 지구본 아래가 들썩이지 않게, key 로 새 사람마다 애니메이션 다시 */}
+          <p className="ms-notice" aria-live="polite">
+            {feed.notice && (
+              <span key={feed.notice.id}>
+                방금 {feed.notice.country}에서 <b>{feed.notice.name}</b>님이 {feed.notice.deathAge}세로 떠났어요
+              </span>
+            )}
+          </p>
         </Panel>
 
         <Panel title="방금 시작된 인생" right={<span className="ms-live">실시간</span>} className="ms-c1">
@@ -186,4 +195,4 @@ function Main() {
   );
 }
 
-export default Main;
+export default Main;

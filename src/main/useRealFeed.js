@@ -4,7 +4,10 @@
 //   위치는 나라 가운데 (COUNTRY_POS) 근처에 조금씩 흩어 놓음 (같은 나라가 여러 명이면 겹치지 않게)
 //   (예전 예시 목록 useLiveFeed 는 11/26 지움, useLiveStats.js 에는 '지금 아시아' 숫자 계산만 남음)
 //   11/30 지구본 = 실시간 유저: 금색 별 = 지금 플레이 중인 사람(10분 안에 진행, 사는 나라 위치), 빈 원 = 최근 떠난 사람
-//     새로 들어온 사람은 받은 순간(pop) 별이 크게 퍼지고 · 원이 번짐. 지금 하는 사람이 없으면 최근 태어난 인생으로 채움
+//     새로 들어온 사람은 받은 순간(pop) 별이 크게 퍼지고 · 원이 번짐
+//     12/07: 지구본 '떠남'은 1시간 안에 떠난 사람만, 오래될수록 흐리게 (목록 '방금 끝난 인생'은 그대로 최근 순)
+//     12/07: notice = 페이지를 보는 중에 새로 떠난 사람이 들어오면 지구본 아래 한 줄 알림 (8초)
+//     12/07: 지금 하는 사람이 없을 때 최근 태어난 인생으로 채우던 것 없앰 (0명인데 '살아가는 중' 빨간 점이 떠서) → 0명이면 점 없음
 //     counts: { playing 지금 하는 중, bornToday 오늘 태어난 인생, diedToday 오늘 떠난 인생 } (한국 날짜)
 import { useEffect, useRef, useState } from 'react';
 import client from '../api/api';
@@ -12,6 +15,8 @@ import { COUNTRY_POS, ASIA_CENTER } from '../common/ui/countryPos';
 import { COUNTRIES } from '../engine/village/villageData';
 
 const POLL_MS = 5000;
+const GLOBE_DIED_SEC = 3600; // 지구본 '떠남'은 1시간 안에 떠난 사람만 (12/07)
+const NOTICE_MS = 8000;      // 새로 떠난 사람 알림 줄을 보여 줄 시간 (12/07)
 
 // 몇 초 전인지 글자로 (분 · 시간 · 일까지)
 export function agoLabel(sec) {
@@ -79,6 +84,7 @@ function toDied(r, base, seen) {
     sub: `${r.countryName || r.countryCode}${r.deathCause ? ' · ' + r.deathCause : ''}`,
     deathAge: r.deathAge,
     years: `${r.birthYear}–${r.birthYear + (r.deathAge || 0)}`,
+    country: r.countryName || r.countryCode, // 알림 줄용 나라 이름 (12/07)
     ago: r.agoSec,
   };
 }
@@ -120,13 +126,24 @@ export default function useRealFeed({ show = 3 } = {}) {
   const since = data.at && now ? Math.max(0, (now - data.at) / 1000) : 0; // 목록을 받은 뒤 흐른 초
   const withTime = (list) => list.slice(0, show).map((it) => ({ ...it, time: agoLabel((it.ago || 0) + since) }));
 
+  // 지구본 떠남 (12/07): 1시간 안에 떠난 사람만, age = 떠난 지 몇 초 (OrbitGlobe 가 오래될수록 흐리게 그림)
+  const globeDeaths = data.died
+    .map((d) => ({ ...d, age: (d.ago || 0) + since }))
+    .filter((d) => d.age < GLOBE_DIED_SEC);
+
+  // 알림 줄 (12/07): 페이지를 연 뒤 새로 떠난 사람(pop 있음) 중 가장 최근, 8초 동안
+  const fresh = now ? data.died.filter((d) => d.pop && now - d.pop < NOTICE_MS) : [];
+  const notice = fresh.length
+    ? { id: fresh[0].id, name: fresh[0].title, country: fresh[0].country, deathAge: fresh[0].deathAge }
+    : null;
+
   return {
     ok: data.ok,                                   // null 읽는 중 · true 성공 · false 서버 오류
     born: withTime(data.born),
     died: withTime(data.died),                     // 두 목록 다 왼쪽에 '몇 분 전' (11/26: 예전엔 사망만 오른쪽 아래)
-    globeBirths: data.now.length ? data.now : data.born, // 지금 하는 사람 (없으면 최근 태어난 인생)
-    globeDeaths: data.died,
-    globeLive: data.now.length > 0,                      // 별이 '지금 하는 사람'인지
+    globeBirths: data.now,                               // 지금 하는 사람만 (없으면 빈 목록 → 점 없음, 12/07)
+    globeDeaths,                                         // 1시간 안에 떠난 사람만 + age (시간이 지나면 흐려지다 저절로 빠짐, 12/07)
+    notice,                                              // 방금 떠난 사람 알림 { id, name, country, deathAge } 또는 null (12/07)
     counts: data.counts,                                 // { playing, bornToday, diedToday } (예전 서버면 null)
   };
 }
