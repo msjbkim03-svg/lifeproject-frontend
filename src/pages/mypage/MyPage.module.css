@@ -24,6 +24,11 @@
   grid-column: 2;
   align-self: start;
 }
+/* 팝업(Modal) 바탕은 화면 전체를 덮어야 함 → 위의 align-self: start 를 받지 않게 (12/07)
+   start 를 받으면 크롬이 바탕을 팝업 높이만큼만 그려서 위쪽만 어두워짐 */
+.containerAligned > main > :global(.modal-back) {
+  align-self: stretch;
+}
 .containerAligned > .side {
   grid-column: 1;
   grid-row: 3 / -1;
