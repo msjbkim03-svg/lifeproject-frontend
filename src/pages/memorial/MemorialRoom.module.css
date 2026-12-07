@@ -338,7 +338,7 @@
 .card:hover { transform: translateY(-3px); }
 .cardName { font-family: var(--font-display); font-weight: 400; font-size: var(--fs-lg); }
 .cardCountry { font-size: var(--fs-sm); color: var(--ink-sub); }
-.cardNick { font-size: var(--fs-md); font-weight: 700; color: var(--primary); margin-top: var(--sp-1); }
+.cardNick { font-size: var(--fs-md); font-weight: 700; color: var(--primary); margin-top: auto; padding-top: var(--sp-1); } /* auto: 닉네임·촛불·조회수 줄을 카드 맨 아래로 → 모든 카드에서 같은 높이 */
 .cardStats { display: flex; justify-content: center; gap: var(--sp-1); margin-top: var(--sp-1); }
 .cardMsg { font-size: var(--fs-sm); color: var(--ink-light); margin: var(--sp-1) 0; }
 .pager { display: flex; justify-content: center; gap: var(--sp-1); margin-top: var(--sp-4); }
