@@ -7,7 +7,7 @@
 //     <OrbitGlobe value={decade} onChange={setDecade} births={[{ lon: 90.4, lat: 23.8, at: Date.now() }]} deaths={[...]} />
 // value: 고른 시대(1940 … 2020),  onChange(시대): 다른 시대로 바뀔 때
 // births: 금색 별로 반짝일 출생 위치 [{ lon, lat, at }] (at = 태어난 시각 ms, 넣으면 막 태어난 별이 크게 퍼짐)
-// deaths: 빈 원으로 표시할 사망 위치 [{ lon, lat }]
+// deaths: 흩어지는 별가루로 표시할 사망 위치 [{ lon, lat, age? }] (age = 떠난 지 몇 초 → 1시간에 걸쳐 흐려짐, 12/07)
 //   pop: 이번에 새로 들어온 사람이면 받은 시각(ms) → 별은 크게 퍼지고, 빈 원은 번지는 고리 (11/30 실시간 유저)
 //
 // 버벅임 방지: 지구본은 <canvas>에 직접 그리고(React 다시 그리기 없음), 궤도 점 위치도 ref로 바로 옮겨요.
@@ -141,14 +141,14 @@ const PAL = {
   light: {
     grid: null, orbitBack: '#b9c3d3', orbitFront: '#c24d27',
     other: ['rgba(255, 255, 255, 0.55)', 'rgba(255, 255, 255, 0.95)'],
-    asia: ['rgba(194, 77, 39, 0.55)', 'rgba(194, 77, 39, 0.9)'], death: '#566173',
+    asia: ['rgba(194, 77, 39, 0.55)', 'rgba(194, 77, 39, 0.9)'], death: [86, 97, 115], deathCore: [255, 252, 240], deathGlow: [255, 236, 200], deathEdge: true,
     star: [194, 77, 39], atm: [255, 255, 255], atmA: 0.35,
     sea: ['rgba(220, 238, 250, 0.25)', 'rgba(120, 170, 215, 0.35)'], rim: 'rgba(255, 255, 255, 0.7)',
   },
   dark: {
     grid: null, orbitBack: '#7a88a4', orbitFront: '#f2c66d',
     other: ['rgba(238, 241, 247, 0.22)', 'rgba(238, 241, 247, 0.6)'],
-    asia: ['rgba(242, 198, 109, 0.6)', 'rgba(242, 198, 109, 0.95)'], death: '#c3cbdb',
+    asia: ['rgba(242, 198, 109, 0.6)', 'rgba(242, 198, 109, 0.95)'], death: [195, 203, 219], deathCore: [255, 252, 240], deathGlow: [255, 240, 210], deathEdge: false,
     star: [242, 198, 109], atm: [159, 184, 255], atmA: 0.35,
     sea: ['rgba(120, 170, 230, 0.12)', 'rgba(60, 100, 160, 0.35)'], rim: 'rgba(255, 255, 255, 0.55)',
   },
@@ -248,19 +248,46 @@ function drawLive(ctx, cur, now, births, deaths, paths) {
   const pal = paths.pal;
   const lon0 = rad(92 + (cur - 4) * 8);
 
-  // 떠난 사람 (빈 원)
-  ctx.strokeStyle = pal.death;
-  ctx.lineWidth = 1.3;
+  // 떠난 사람 (12/07 4차: '흩어지는 별가루') - 가운데 작은 빛에서 빛가루 6개가 사방으로 퍼지며 살짝 떠올라 사라짐 (계속 반복)
+  //   라이트는 밝은 바다에 묻히지 않게 빛가루·가운데 점에 회청색 그림자
   const wall = Date.now(); // pop · at 은 Date.now() 기준 시각
-  deaths.forEach((d) => {
+  const [er, eg, eb] = pal.death;      // 그림자 (라이트만)
+  const [cr, cg, cb] = pal.deathCore;  // 빛가루 · 가운데 점
+  const [gr, gg, gb] = pal.deathGlow;  // 가운데 빛
+  const DUST = 6;                      // 빛가루 수
+  deaths.forEach((d, i) => {
     const p = project(d.lon, d.lat, lon0);
     if (p.z <= 0.05) return;
-    ctx.beginPath(); ctx.arc(p.x, p.y, 3, 0, Math.PI * 2); ctx.stroke();
-    const dage = d.pop ? (wall - d.pop) / 1000 : 99; // 방금 떠난 사람: 고리가 2초 동안 번지며 사라짐
+    const t = now / 1000;
+    // 오래될수록 흐리게 (12/07): 방금 = 1, 1시간 = 0.25 (age = 떠난 지 몇 초, 없으면 그대로)
+    ctx.globalAlpha = d.age != null ? Math.max(0.25, 1 - (d.age / 3600) * 0.75) : 1;
+    // 가운데 빛
+    const gl = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, 8);
+    gl.addColorStop(0, `rgba(${gr},${gg},${gb},0.6)`);
+    gl.addColorStop(1, `rgba(${gr},${gg},${gb},0)`);
+    ctx.fillStyle = gl;
+    ctx.beginPath(); ctx.arc(p.x, p.y, 8, 0, Math.PI * 2); ctx.fill();
+    if (pal.deathEdge) { ctx.shadowColor = `rgba(${er},${eg},${eb},0.75)`; ctx.shadowBlur = 3; }
+    // 빛가루: 각자 2.2초 주기로 가운데에서 11px 퍼지며(조금 위로) 작아지고 흐려짐
+    for (let j = 0; j < DUST; j++) {
+      const k = (t * 0.45 + i * 0.2 + j / DUST) % 1;
+      const a = j * 1.05 + i;
+      const dx = Math.cos(a) * k * 11;
+      const dy = Math.sin(a) * k * 11 - k * 4.5;
+      ctx.fillStyle = `rgba(${cr},${cg},${cb},${1 - k})`;
+      ctx.beginPath(); ctx.arc(p.x + dx, p.y + dy, 1.5 * (1 - k) + 0.3, 0, Math.PI * 2); ctx.fill();
+    }
+    // 가운데 점
+    ctx.fillStyle = `rgb(${cr},${cg},${cb})`;
+    ctx.beginPath(); ctx.arc(p.x, p.y, 2, 0, Math.PI * 2); ctx.fill();
+    ctx.shadowBlur = 0; ctx.shadowColor = 'transparent';
+    ctx.globalAlpha = 1;
+    // 방금 떠난 사람: 빛 고리가 2초 동안 번지며 사라짐
+    const dage = d.pop ? (wall - d.pop) / 1000 : 99;
     if (dage < 2) {
-      ctx.globalAlpha = 1 - dage / 2;
-      ctx.beginPath(); ctx.arc(p.x, p.y, 3 + dage * 9, 0, Math.PI * 2); ctx.stroke();
-      ctx.globalAlpha = 1;
+      ctx.strokeStyle = `rgba(${gr},${gg},${gb},${1 - dage / 2})`;
+      ctx.lineWidth = 1.3;
+      ctx.beginPath(); ctx.arc(p.x, p.y, 5 + dage * 10, 0, Math.PI * 2); ctx.stroke();
     }
   });
 
