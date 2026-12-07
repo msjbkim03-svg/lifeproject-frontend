@@ -49,6 +49,12 @@
 .ms-livebar { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 14px; margin: var(--sp-2) 0 0; font-size: var(--fs-sm); color: var(--ink-sub); }
 .ms-livebar b { font-family: var(--font-mono); font-variant-numeric: tabular-nums; color: var(--ink); font-weight: 600; }
 .ms-livehint { margin: 4px 0 0; text-align: center; font-size: var(--fs-xs); color: var(--ink-light); }
+/* 방금 떠난 사람 알림 (12/07): 한 줄 자리 고정, 새 사람마다 살짝 올라오며 나타났다 8초 끝에 사라짐 */
+.ms-notice { min-height: 1.5em; margin: 4px 0 0; text-align: center; font-size: var(--fs-xs); color: var(--ink-sub); }
+.ms-notice span { display: inline-block; animation: ms-notice 8s ease forwards; }
+.ms-notice b { color: var(--ink); font-weight: 600; }
+@keyframes ms-notice { 0% { opacity: 0; transform: translateY(4px); } 6%, 85% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .ms-notice span { animation: none; } }
 
 /* 태블릿 이하: 한 줄로 쌓기 */
 @media (max-width: 1080px) {
