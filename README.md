@@ -1,16 +1,26 @@
-# React + Vite
+# 환승인생 웹 화면 (2차 팀 프로젝트)
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+태어날 나라와 선택에 따라 한 사람의 일생이 흘러가는 웹 게임의 화면입니다. 팀 프로젝트 기간(2026.11.16 ~ 12.09)의 코드이고, 지금 서비스의 코드와 화면은 [nextlife-frontend](https://github.com/msjbkim03-svg/nextlife-frontend)에 있습니다.
 
-Currently, two official plugins are available:
+- **서비스**: https://www.nextlife.now
+- **서버 저장소**: https://github.com/msjbkim03-svg/lifeproject-backend
+- **기술**: React 19, Vite, React Router, Axios, STOMP
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+> **커밋 작성자 안내**: 이 저장소에서 `재영`으로 표시된 커밋은 모두 제가(김민승) 작성했습니다.
 
-## React Compiler
+## 내가 만든 화면
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- **회원**: 가입, 로그인, 아이디·비밀번호 찾기 (`src/pages/join`, `login`, `find`)
+- **마이페이지**: 정보 수정, 전생 기록, 특성 강화 (`src/pages/mypage`)
+- **추모관**: 목록, 추모관 방, 방명록, 카카오톡 공유 (`src/pages/memorial`)
+- **마을 채팅**: 말풍선과 접속자 이동 (`src/pages/chat`)
+- **코스튬 상점**: 구매와 착용 (`src/pages/costume`)
+- **퀘스트**: 퀘스트 1~3개 고르기 (`src/pages/quest`)
+- **관리자**: 회원 관리, 채팅·금칙어 관리 (`src/pages/admin`)
 
-## Expanding the ESLint configuration
+## 실행 방법
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+```bash
+npm install
+npm run dev      # http://localhost:5173
+```
