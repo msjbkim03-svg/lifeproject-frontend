@@ -12,7 +12,7 @@
 
 - **회원**: 가입, 로그인, 아이디·비밀번호 찾기 (`src/pages/join`, `login`, `find`)
 - **마이페이지**: 정보 수정, 전생 기록, 특성 강화 (`src/pages/mypage`)
-- **추모관**: 목록, 추모관 방, 방명록, 카카오톡 공유 (`src/pages/memorial`)
+- **추모관** (지금 이름은 '인생 전시회'): 목록, 추모관 방, 방명록, 카카오톡 공유 (`src/pages/memorial`)
 - **마을 채팅**: 말풍선과 접속자 이동 (`src/pages/chat`)
 - **코스튬 상점**: 구매와 착용 (`src/pages/costume`)
 - **퀘스트**: 퀘스트 1~3개 고르기 (`src/pages/quest`)
