@@ -1,6 +1,6 @@
 # 환승인생 웹 화면 (2차 팀 프로젝트)
 
-태어날 나라와 선택에 따라 한 사람의 일생이 흘러가는 웹 게임의 화면입니다. 팀 프로젝트 기간(2026.11.16 ~ 12.09)의 코드이고, 지금 서비스의 코드와 화면은 [nextlife-frontend](https://github.com/msjbkim03-svg/nextlife-frontend)에 있습니다.
+태어날 나라와 선택에 따라 한 사람의 일생이 흘러가는 웹 게임의 화면입니다. 팀 프로젝트 기간(2026.11.16 ~ 12.09)의 코드이고, 지금 배포된 코드와 화면은 [nextlife-frontend](https://github.com/msjbkim03-svg/nextlife-frontend)에 있습니다.
 
 - **서비스**: https://www.nextlife.now
 - **서버 저장소**: https://github.com/msjbkim03-svg/lifeproject-backend
